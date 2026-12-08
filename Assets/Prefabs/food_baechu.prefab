@@ -125,7 +125,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 100000}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e469900a9d5abd4341ba12fface0320bbade4a72, type: 3}
+  m_Script: {fileID: 11500000, guid: 9333c8514f2724356b1f2e2181101a38, type: 3}
   m_Name:
   m_EditorClassIdentifier:
   moveSpeed: 6.2
