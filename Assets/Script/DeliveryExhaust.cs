@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Clearly visible exhaust smoke emitted just behind the delivery motorcycle.
+// Three visible exhaust smoke puffs emitted behind the delivery motorcycle.
 public class DeliveryExhaust : MonoBehaviour
 {
     [SerializeField] private float emitInterval = 0.09f;
@@ -23,15 +23,19 @@ public class DeliveryExhaust : MonoBehaviour
     {
         if (Time.time < nextEmitTime) return;
         nextEmitTime = Time.time + emitInterval;
-        EmitPuff();
+
+        // Emit the original puff plus two more beside it.
+        EmitPuff(-0.22f);
+        EmitPuff(0f);
+        EmitPuff(0.22f);
     }
 
-    private void EmitPuff()
+    private void EmitPuff(float horizontalSpread)
     {
         GameObject puff = new GameObject("Motorcycle Exhaust Smoke");
         puff.transform.SetParent(transform, false);
         puff.transform.localPosition = new Vector3(
-            exhaustOffset.x + Random.Range(-0.035f, 0.035f),
+            exhaustOffset.x + horizontalSpread + Random.Range(-0.035f, 0.035f),
             exhaustOffset.y + Random.Range(-0.045f, 0.045f),
             0f
         );
