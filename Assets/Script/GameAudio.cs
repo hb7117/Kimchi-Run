@@ -118,14 +118,20 @@ public class GameAudio : MonoBehaviour
         backdropRect.offsetMin = Vector2.zero;
         backdropRect.offsetMax = Vector2.zero;
 
-        CreateMenuText(backdrop.transform, "KIMCHI RUN", font, 112,
-            new Color(1f, 0.42f, 0.12f), new Vector2(0.5f, 0.66f), new Vector2(1100, 170));
-        CreateMenuText(backdrop.transform, "A LITTLE RUN. A LOT OF KIMCHI.",
-            font, 30, new Color(1f, 0.88f, 0.72f),
-            new Vector2(0.5f, 0.56f), new Vector2(1000, 70));
-        CreateMenuText(backdrop.transform, "SPACE  /  DOUBLE JUMP",
-            font, 25, new Color(0.75f, 0.84f, 0.92f),
-            new Vector2(0.5f, 0.25f), new Vector2(800, 60));
+        MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
+        if (logoAsset != null && logoAsset.logoSprite != null)
+        {
+            GameObject logoObject = new GameObject("Game Logo");
+            logoObject.transform.SetParent(backdrop.transform, false);
+            Image logoImage = logoObject.AddComponent<Image>();
+            logoImage.sprite = logoAsset.logoSprite;
+            logoImage.preserveAspect = true;
+            RectTransform logoRect = logoImage.rectTransform;
+            logoRect.anchorMin = new Vector2(0.5f, 0.66f);
+            logoRect.anchorMax = new Vector2(0.5f, 0.66f);
+            logoRect.sizeDelta = new Vector2(680f, 180f);
+            logoRect.anchoredPosition = Vector2.zero;
+        }
 
         CreateMenuButton(backdrop.transform, "START GAME", font,
             new Vector2(0.5f, 0.405f), new Color(0.92f, 0.24f, 0.12f), StartGame);
