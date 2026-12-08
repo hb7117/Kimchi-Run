@@ -11,7 +11,7 @@ public class HealthPickup : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (lifeSystem == null || !other.CompareTag("Player")) return;
+        if (lifeSystem == null || other.transform.root != lifeSystem.transform.root) return;
         lifeSystem.CollectHealthPickup(gameObject);
     }
 }
