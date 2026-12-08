@@ -46,6 +46,8 @@ public class FoodCounter : MonoBehaviour
         string[] labels = { "BAECHU", "GARLIC", "GOCHU" };
         countTexts = new Text[3];
 
+        Font counterFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
         for (int i = 0; i < 3; i++)
         {
             GameObject row = new GameObject(labels[i] + " Counter");
@@ -75,7 +77,7 @@ public class FoodCounter : MonoBehaviour
             GameObject textObject = new GameObject("Count");
             textObject.transform.SetParent(row.transform, false);
             Text countText = textObject.AddComponent<Text>();
-            countText.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            countText.font = counterFont;
             countText.fontSize = 22;
             countText.fontStyle = FontStyle.Bold;
             countText.alignment = TextAnchor.MiddleLeft;
@@ -93,9 +95,10 @@ public class FoodCounter : MonoBehaviour
 
     void UpdateUI()
     {
-        if (countTexts == null) return;
-        countTexts[0].text = "BAECHU  " + baechuCount;
-        countTexts[1].text = "GARLIC  " + garlicCount;
-        countTexts[2].text = "GOCHU  " + gochuCount;
+        if (countTexts == null || countTexts.Length < 3) return;
+
+        if (countTexts[0] != null) countTexts[0].text = "BAECHU  " + baechuCount;
+        if (countTexts[1] != null) countTexts[1].text = "GARLIC  " + garlicCount;
+        if (countTexts[2] != null) countTexts[2].text = "GOCHU  " + gochuCount;
     }
 }
