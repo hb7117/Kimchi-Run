@@ -30,6 +30,7 @@ public class Player : MonoBehaviour
     {
         playerSpriteRenderer = GetComponent<SpriteRenderer>();
         originalScale = transform.localScale;
+        GameAudio.EnsureCreated();
     }
 
     void Update()
