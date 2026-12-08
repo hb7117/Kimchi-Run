@@ -57,26 +57,53 @@ public class FoodCounter : MonoBehaviour
         GameObject droppedItem = Instantiate(prefab, dropPosition, Quaternion.identity);
         FoodItem droppedFood = droppedItem.GetComponent<FoodItem>();
         if (droppedFood != null)
-            droppedFood.SetCollectDelay(1f);
-        StartCoroutine(DropAnimation(droppedItem.transform));
+            droppedFood.SetCollectDelay(2f);
+        StartCoroutine(DropAnimation(droppedItem));
     }
 
-    IEnumerator DropAnimation(Transform item)
+    IEnumerator DropAnimation(GameObject droppedItem)
     {
+        if (droppedItem == null) yield break;
+
+        Transform item = droppedItem.transform;
         Vector3 start = item.position;
-        Vector3 end = start + new Vector3(0f, -0.65f, 0f);
-        float duration = 0.35f;
+        Vector3 startScale = item.localScale;
+        Vector3 end = start + new Vector3(1.8f, 1.35f, 0f);
+        SpriteRenderer sprite = droppedItem.GetComponentInChildren<SpriteRenderer>();
+        Color startColor = sprite != null ? sprite.color : Color.white;
+        float duration = 0.65f;
         float elapsed = 0f;
 
-        while (elapsed < duration && item != null)
+        while (elapsed < duration && droppedItem != null)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            item.position = Vector3.Lerp(start, end, t);
+
+            // 오른쪽 위로 튀어 오르며 포물선 형태로 이동
+            Vector3 position = Vector3.Lerp(start, end, t);
+            position.y += Mathf.Sin(t * Mathf.PI) * 0.65f;
+            item.position = position;
+
+            // 공중에서 빠르게 회전
+            item.Rotate(0f, 0f, -720f * Time.deltaTime);
+
+            // 마지막 부분에서 작아지며 사라지는 효과
+            float dissolve = Mathf.Clamp01((t - 0.45f) / 0.55f);
+            float scale = Mathf.Lerp(1f, 0.05f, dissolve);
+            item.localScale = startScale * scale;
+
+            if (sprite != null)
+            {
+                Color color = startColor;
+                color.a = Mathf.Lerp(1f, 0f, dissolve);
+                sprite.color = color;
+            }
+
             yield return null;
         }
 
-        if (item != null) item.position = end;
+        if (droppedItem != null)
+            Destroy(droppedItem);
     }
 
     void CreateUI()
