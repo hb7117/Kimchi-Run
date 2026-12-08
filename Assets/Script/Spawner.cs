@@ -17,7 +17,12 @@ public class Spawner : MonoBehaviour
     void Spawn()
     {
         GameObject randomObject = gameObjects[Random.Range(0, gameObjects.Length)];
-        Instantiate(randomObject, transform.position, Quaternion.identity);
+        Vector3 spawnPosition = transform.position;
+        if (randomObject.CompareTag("Hazard"))
+        {
+            spawnPosition.y = -3.55f;
+        }
+        Instantiate(randomObject, spawnPosition, Quaternion.identity);
         Invoke("Spawn", Random.Range(minSpawnDelay, maxSpawnDelay));
     }
 }
