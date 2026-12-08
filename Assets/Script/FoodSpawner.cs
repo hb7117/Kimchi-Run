@@ -9,6 +9,25 @@ public class FoodSpawner : MonoBehaviour
     public float maxSpawnY = -1.9f;
 
     private int nextFoodIndex = 0;
+    private static FoodSpawner instance;
+
+    void Awake()
+    {
+        instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (instance == this) instance = null;
+    }
+
+    public static GameObject GetFoodPrefab(FoodItem.FoodType type)
+    {
+        if (instance == null || instance.foodPrefabs == null) return null;
+        int index = (int)type;
+        if (index < 0 || index >= instance.foodPrefabs.Length) return null;
+        return instance.foodPrefabs[index];
+    }
 
     void Start()
     {
@@ -24,7 +43,6 @@ public class FoodSpawner : MonoBehaviour
     {
         if (foodPrefabs != null && foodPrefabs.Length > 0)
         {
-            // Cycle through all three foods so each type appears regularly.
             GameObject foodPrefab = foodPrefabs[nextFoodIndex % foodPrefabs.Length];
             nextFoodIndex++;
 
