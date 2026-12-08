@@ -13,6 +13,12 @@ public class LifeSystem : MonoBehaviour
     public Sprite heartOff;
     public float damageCooldown = 1f;
 
+    [Header("Health Pickup")]
+    public float firstPickupDelay = 10f;
+    public float minPickupCooldown = 30f;
+    public float maxPickupCooldown = 40f;
+    public float pickupSpawnDistance = 3f;
+
     private int currentLives;
     private float nextDamageTime;
     private Image[] heartImages;
@@ -20,6 +26,8 @@ public class LifeSystem : MonoBehaviour
     private Rigidbody2D playerBody;
     private Collider2D playerCollider;
     private SpriteRenderer playerRenderer;
+    private Coroutine pickupRoutine;
+    private GameObject activeHealthPickup;
 
     void Awake()
     {
@@ -42,11 +50,80 @@ public class LifeSystem : MonoBehaviour
         if (currentLives == 0)
         {
             isDead = true;
+            if (pickupRoutine != null) StopCoroutine(pickupRoutine);
+            if (activeHealthPickup != null) Destroy(activeHealthPickup);
             ShowGameOver();
             StartCoroutine(DeathSequence());
         }
+        else if (pickupRoutine == null)
+        {
+            pickupRoutine = StartCoroutine(HealthPickupRoutine());
+        }
 
         return true;
+    }
+
+    IEnumerator HealthPickupRoutine()
+    {
+        // Wait 10 seconds after health is first lost.
+        yield return new WaitForSeconds(firstPickupDelay);
+
+        while (!isDead && currentLives > 0 && currentLives < maxLives)
+        {
+            if (activeHealthPickup == null)
+                SpawnHealthPickup();
+
+            // Random 30–40 second cooldown before the next spawn check.
+            yield return new WaitForSeconds(Random.Range(minPickupCooldown, maxPickupCooldown));
+        }
+
+        pickupRoutine = null;
+    }
+
+    void SpawnHealthPickup()
+    {
+        if (heartOn == null || isDead || currentLives >= maxLives) return;
+
+        Vector3 spawnPosition = transform.position + new Vector3(
+            pickupSpawnDistance + Random.Range(0f, 1.5f),
+            Random.Range(0.65f, 1.25f),
+            0f
+        );
+
+        GameObject pickup = new GameObject("Health Pickup");
+        pickup.transform.position = spawnPosition;
+        pickup.transform.localScale = Vector3.one * 0.8f;
+
+        SpriteRenderer renderer = pickup.AddComponent<SpriteRenderer>();
+        renderer.sprite = heartOn;
+        renderer.sortingOrder = 20;
+
+        CircleCollider2D trigger = pickup.AddComponent<CircleCollider2D>();
+        trigger.isTrigger = true;
+        trigger.radius = 0.55f;
+
+        HealthPickup pickupScript = pickup.AddComponent<HealthPickup>();
+        pickupScript.Initialize(this);
+        activeHealthPickup = pickup;
+    }
+
+    public void CollectHealthPickup(GameObject pickup)
+    {
+        if (isDead || currentLives >= maxLives) return;
+
+        currentLives = Mathf.Min(maxLives, currentLives + 1);
+        UpdateHearts();
+
+        if (activeHealthPickup == pickup)
+            activeHealthPickup = null;
+
+        Destroy(pickup);
+
+        if (currentLives >= maxLives && pickupRoutine != null)
+        {
+            StopCoroutine(pickupRoutine);
+            pickupRoutine = null;
+        }
     }
 
     IEnumerator DeathSequence()
