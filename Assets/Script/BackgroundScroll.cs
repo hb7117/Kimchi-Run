@@ -17,6 +17,8 @@ public class BackgroundScroll : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        meshRenderer.material.mainTextureOffset += new Vector2(scrollSpeed * (GameAudio.IsMainMenuActive ? Time.unscaledDeltaTime : Time.deltaTime), 0);
+        float menuSpeed = GameAudio.IsMainMenuActive ? 0.5f : 1f;
+        float deltaTime = GameAudio.IsMainMenuActive ? Time.unscaledDeltaTime : Time.deltaTime;
+        meshRenderer.material.mainTextureOffset += new Vector2(scrollSpeed * menuSpeed * deltaTime, 0);
     }
 }
