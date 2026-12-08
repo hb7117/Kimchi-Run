@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,6 +30,50 @@ public class FoodCounter : MonoBehaviour
         }
 
         UpdateUI();
+    }
+
+    public void DropRandomItem()
+    {
+        List<FoodItem.FoodType> availableTypes = new List<FoodItem.FoodType>();
+        if (baechuCount > 0) availableTypes.Add(FoodItem.FoodType.Baechu);
+        if (garlicCount > 0) availableTypes.Add(FoodItem.FoodType.Garlic);
+        if (gochuCount > 0) availableTypes.Add(FoodItem.FoodType.Gochu);
+
+        if (availableTypes.Count == 0) return;
+
+        FoodItem.FoodType droppedType = availableTypes[Random.Range(0, availableTypes.Count)];
+        GameObject prefab = FoodSpawner.GetFoodPrefab(droppedType);
+        if (prefab == null) return;
+
+        switch (droppedType)
+        {
+            case FoodItem.FoodType.Baechu: baechuCount--; break;
+            case FoodItem.FoodType.Garlic: garlicCount--; break;
+            case FoodItem.FoodType.Gochu: gochuCount--; break;
+        }
+        UpdateUI();
+
+        Vector3 dropPosition = transform.position + new Vector3(0.9f, 0.45f, 0f);
+        GameObject droppedItem = Instantiate(prefab, dropPosition, Quaternion.identity);
+        StartCoroutine(DropAnimation(droppedItem.transform));
+    }
+
+    IEnumerator DropAnimation(Transform item)
+    {
+        Vector3 start = item.position;
+        Vector3 end = start + new Vector3(0f, -0.65f, 0f);
+        float duration = 0.35f;
+        float elapsed = 0f;
+
+        while (elapsed < duration && item != null)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            item.position = Vector3.Lerp(start, end, t);
+            yield return null;
+        }
+
+        if (item != null) item.position = end;
     }
 
     void CreateUI()
