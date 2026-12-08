@@ -16,6 +16,9 @@ public class GameAudio : MonoBehaviour
     private AudioSource sfxSource;
     private AudioClip damageClip;
     private GameObject menuCanvas;
+    private MainMenuPreview menuPreview;
+
+    public static bool IsMainMenuActive { get; private set; }
 
     public static void EnsureCreated()
     {
@@ -79,6 +82,9 @@ public class GameAudio : MonoBehaviour
         if (menuCanvas != null) return;
 
         Time.timeScale = 0f;
+        IsMainMenuActive = true;
+        menuPreview = gameObject.AddComponent<MainMenuPreview>();
+        menuPreview.BeginPreview();
         musicSource.volume = musicVolume;
         if (!musicSource.isPlaying) musicSource.Play();
 
@@ -105,7 +111,7 @@ public class GameAudio : MonoBehaviour
         GameObject backdrop = new GameObject("Main Menu Backdrop");
         backdrop.transform.SetParent(menuCanvas.transform, false);
         Image backdropImage = backdrop.AddComponent<Image>();
-        backdropImage.color = new Color(0.035f, 0.055f, 0.09f, 0.88f);
+        backdropImage.color = new Color(0.035f, 0.055f, 0.09f, 0.34f);
         RectTransform backdropRect = backdrop.GetComponent<RectTransform>();
         backdropRect.anchorMin = Vector2.zero;
         backdropRect.anchorMax = Vector2.one;
@@ -174,6 +180,13 @@ public class GameAudio : MonoBehaviour
 
     void StartGame()
     {
+        IsMainMenuActive = false;
+        if (menuPreview != null)
+        {
+            menuPreview.EndPreview();
+            Destroy(menuPreview);
+            menuPreview = null;
+        }
         Time.timeScale = 1f;
         musicSource.Stop();
         if (menuCanvas != null) Destroy(menuCanvas);
