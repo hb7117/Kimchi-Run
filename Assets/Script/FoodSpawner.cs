@@ -1,15 +1,19 @@
+using System.Collections;
 using UnityEngine;
 
 public class FoodSpawner : MonoBehaviour
 {
     public GameObject[] foodPrefabs;
+    public Sprite goldBaechuSprite;
     public float minSpawnDelay = 3.5f;
     public float maxSpawnDelay = 4.5f;
     public float minSpawnY = -2.5f;
     public float maxSpawnY = -1.9f;
+    public float goldBaechuSpawnInterval = 30f;
 
     private int nextFoodIndex = 0;
     private static FoodSpawner instance;
+    private GameObject activeGoldBaechu;
 
     void Awake()
     {
@@ -34,7 +38,6 @@ public class FoodSpawner : MonoBehaviour
         if (instance == null || instance.foodPrefabs == null || instance.foodPrefabs.Length == 0 || healthSprite == null)
             return null;
 
-        // Reuse the exact food prefab so size, collider and horizontal movement match normal food.
         Vector3 position = instance.transform.position;
         position.y = Random.Range(instance.minSpawnY, instance.maxSpawnY);
         GameObject pickup = Instantiate(instance.foodPrefabs[0], position, Quaternion.identity);
@@ -59,6 +62,7 @@ public class FoodSpawner : MonoBehaviour
     void Start()
     {
         ScheduleNextSpawn();
+        StartCoroutine(GoldBaechuSpawnRoutine());
     }
 
     void ScheduleNextSpawn()
@@ -79,5 +83,44 @@ public class FoodSpawner : MonoBehaviour
         }
 
         ScheduleNextSpawn();
+    }
+
+    IEnumerator GoldBaechuSpawnRoutine()
+    {
+        FoodCounter counter = FindFirstObjectByType<FoodCounter>();
+        while (counter == null || !counter.GoldBaechuUnlocked)
+        {
+            counter = FindFirstObjectByType<FoodCounter>();
+            yield return null;
+        }
+
+        // First golden baechu appears 30 seconds after the collection requirement is met.
+        while (true)
+        {
+            yield return new WaitForSeconds(goldBaechuSpawnInterval);
+
+            if (activeGoldBaechu == null && goldBaechuSprite != null &&
+                foodPrefabs != null && foodPrefabs.Length > 0)
+            {
+                Vector3 position = transform.position;
+                position.y = Random.Range(minSpawnY, maxSpawnY);
+                activeGoldBaechu = Instantiate(foodPrefabs[0], position, Quaternion.identity);
+
+                FoodItem ordinaryFood = activeGoldBaechu.GetComponent<FoodItem>();
+                if (ordinaryFood != null)
+                {
+                    ordinaryFood.enabled = false;
+                    Destroy(ordinaryFood);
+                }
+
+                SpriteRenderer renderer = activeGoldBaechu.GetComponent<SpriteRenderer>();
+                if (renderer != null)
+                    renderer.sprite = goldBaechuSprite;
+
+                GoldBaechuPickup specialPickup = activeGoldBaechu.AddComponent<GoldBaechuPickup>();
+                specialPickup.Initialize(12f);
+                activeGoldBaechu.name = "Gold Baechu";
+            }
+        }
     }
 }
