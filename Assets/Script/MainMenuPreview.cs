@@ -98,7 +98,7 @@ public class MainMenuPreview : MonoBehaviour
             }
 
             // Keep the runner visibly sprinting just above the title logo.
-            player.transform.position = new Vector3(0f, 2.75f, playerOriginalPosition.z);
+            player.transform.position = new Vector3(-3.15f, 2.12f, playerOriginalPosition.z);
         }
 
         nextSpawnTime = Time.unscaledTime + 0.35f;
@@ -141,8 +141,7 @@ public class MainMenuPreview : MonoBehaviour
         {
             Canvas canvas = hiddenHudCanvases[i];
             hudCanvasWasEnabled[i] = canvas.enabled;
-            if (canvas.name == "Life UI" || canvas.name == "Food Counter UI")
-                canvas.enabled = false;
+            canvas.enabled = false;
         }
     }
 
