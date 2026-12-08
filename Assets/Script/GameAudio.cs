@@ -119,24 +119,37 @@ public class GameAudio : MonoBehaviour
         backdropRect.offsetMax = Vector2.zero;
 
         MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
-        if (logoAsset != null && logoAsset.logoSprite != null)
+        if (logoAsset != null)
         {
-            GameObject logoObject = new GameObject("Game Logo");
-            logoObject.transform.SetParent(backdrop.transform, false);
-            Image logoImage = logoObject.AddComponent<Image>();
-            logoImage.sprite = logoAsset.logoSprite;
-            logoImage.preserveAspect = true;
-            RectTransform logoRect = logoImage.rectTransform;
-            logoRect.anchorMin = new Vector2(0.5f, 0.66f);
-            logoRect.anchorMax = new Vector2(0.5f, 0.66f);
-            logoRect.sizeDelta = new Vector2(680f, 180f);
-            logoRect.anchoredPosition = Vector2.zero;
+            CreateLogoPart(backdrop.transform, "Logo Left", logoAsset.logoLeft,
+                new Vector2(-230f, 0f), new Vector2(398f, 97f));
+            CreateLogoPart(backdrop.transform, "Logo Center", logoAsset.logoCenter,
+                new Vector2(0f, 0f), new Vector2(64f, 41f));
+            CreateLogoPart(backdrop.transform, "Logo Right", logoAsset.logoRight,
+                new Vector2(230f, 0f), new Vector2(217f, 97f));
         }
 
         CreateMenuButton(backdrop.transform, "START GAME", font,
             new Vector2(0.5f, 0.405f), new Color(0.92f, 0.24f, 0.12f), StartGame);
         CreateMenuButton(backdrop.transform, "QUIT", font,
             new Vector2(0.5f, 0.315f), new Color(0.20f, 0.27f, 0.36f), QuitGame);
+    }
+
+
+    void CreateLogoPart(Transform parent, string objectName, Sprite sprite,
+        Vector2 offset, Vector2 dimensions)
+    {
+        if (sprite == null) return;
+        GameObject logoPart = new GameObject(objectName);
+        logoPart.transform.SetParent(parent, false);
+        Image image = logoPart.AddComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = new Vector2(0.5f, 0.66f);
+        rect.anchorMax = new Vector2(0.5f, 0.66f);
+        rect.sizeDelta = dimensions;
+        rect.anchoredPosition = offset;
     }
 
     void CreateMenuText(Transform parent, string value, Font font, int size,
