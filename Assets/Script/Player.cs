@@ -22,18 +22,18 @@ public class Player : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             PlayerRigidBody.AddForceY(JumpForce, ForceMode2D.Impulse);
-            isGrounded =false;
-            PlayerAnimator.SetInteger("state", 1);
+            isGrounded = false;
+            PlayerAnimator.SetInteger("State", 1);
         }
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if(collision.gameObject.name == "Platform")
+        if (collision.gameObject.name == "Platform")
         {
             if (!isGrounded)
             {
-                PlayerAnimator.SetInteger("state",2);
+                PlayerAnimator.SetInteger("State", 2);
             }
             isGrounded = true;
         }
