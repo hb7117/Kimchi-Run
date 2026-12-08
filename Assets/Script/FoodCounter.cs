@@ -55,6 +55,9 @@ public class FoodCounter : MonoBehaviour
 
         Vector3 dropPosition = transform.position + new Vector3(-0.9f, 0.45f, 0f);
         GameObject droppedItem = Instantiate(prefab, dropPosition, Quaternion.identity);
+        FoodItem droppedFood = droppedItem.GetComponent<FoodItem>();
+        if (droppedFood != null)
+            droppedFood.SetCollectDelay(1f);
         StartCoroutine(DropAnimation(droppedItem.transform));
     }
 
