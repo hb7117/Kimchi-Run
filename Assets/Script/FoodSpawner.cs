@@ -5,8 +5,8 @@ public class FoodSpawner : MonoBehaviour
     public GameObject[] foodPrefabs;
     public float minSpawnDelay = 3.5f;
     public float maxSpawnDelay = 4.5f;
-    public float minSpawnY = -2.25f;
-    public float maxSpawnY = -1.65f;
+    public float minSpawnY = -2.5f;
+    public float maxSpawnY = -1.9f;
 
     private int nextFoodIndex = 0;
 
