@@ -44,7 +44,7 @@ public class FoodCounter : MonoBehaviour
         canvasObject.AddComponent<GraphicRaycaster>();
 
         Sprite[] sprites = { baechuSprite, garlicSprite, gochuSprite };
-        string[] labels = { "배추", "마늘", "고추" };
+        string[] labels = { "BAECHU", "GARLIC", "GOCHU" };
         countTexts = new Text[3];
         Font counterFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -97,8 +97,8 @@ public class FoodCounter : MonoBehaviour
     void UpdateUI()
     {
         if (countTexts == null || countTexts.Length < 3) return;
-        if (countTexts[0] != null) countTexts[0].text = "배추  x" + baechuCount;
-        if (countTexts[1] != null) countTexts[1].text = "마늘  x" + garlicCount;
-        if (countTexts[2] != null) countTexts[2].text = "고추  x" + gochuCount;
+        if (countTexts[0] != null) countTexts[0].text = "BAECHU  x" + baechuCount;
+        if (countTexts[1] != null) countTexts[1].text = "GARLIC  x" + garlicCount;
+        if (countTexts[2] != null) countTexts[2].text = "GOCHU  x" + gochuCount;
     }
 }
