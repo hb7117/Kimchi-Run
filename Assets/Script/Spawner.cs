@@ -11,7 +11,7 @@ public class Spawner : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        Invoke("Spawn", Random.Range(minSpawnDelay, maxSpawnDelay));
+        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 1.5f);
     }
 
     void Spawn()
@@ -22,7 +22,27 @@ public class Spawner : MonoBehaviour
         {
             spawnPosition.y = -3.10f;
         }
-        Instantiate(randomObject, spawnPosition, Quaternion.identity);
-        Invoke("Spawn", Random.Range(minSpawnDelay, maxSpawnDelay));
+        // Keep hazards from appearing on top of food or recovery pickups.
+        if (!HasPickupAtSpawnPoint(spawnPosition))
+            Instantiate(randomObject, spawnPosition, Quaternion.identity);
+
+        // 1.5x the original spawn frequency (one-third shorter interval).
+        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 1.5f);
+    }
+
+    bool HasPickupAtSpawnPoint(Vector3 position)
+    {
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.3f), 0f);
+        foreach (Collider2D hit in nearby)
+        {
+            if (hit == null) continue;
+            Transform root = hit.transform.root;
+            if (root.GetComponent<FoodItem>() != null ||
+                root.GetComponent<HealthPickup>() != null ||
+                root.GetComponent<GoldBaechuPickup>() != null)
+                return true;
+        }
+
+        return false;
     }
 }
