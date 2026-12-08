@@ -10,4 +10,12 @@ public class FoodItem : MonoBehaviour
     }
 
     public FoodType foodType;
+    private bool collected;
+
+    public bool TryCollect()
+    {
+        if (collected) return false;
+        collected = true;
+        return true;
+    }
 }
