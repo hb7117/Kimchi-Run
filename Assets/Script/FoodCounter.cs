@@ -12,6 +12,14 @@ public class FoodCounter : MonoBehaviour
     private int baechuCount;
     private int garlicCount;
     private int gochuCount;
+
+    // Cumulative collected totals unlock the special golden baechu.
+    private int totalBaechuCollected;
+    private int totalGarlicCollected;
+    private int totalGochuCollected;
+    public bool GoldBaechuUnlocked =>
+        totalBaechuCollected >= 3 && totalGarlicCollected >= 3 && totalGochuCollected >= 3;
+
     private Text[] countTexts;
 
     void Awake()
@@ -24,9 +32,18 @@ public class FoodCounter : MonoBehaviour
     {
         switch (type)
         {
-            case FoodItem.FoodType.Baechu: baechuCount++; break;
-            case FoodItem.FoodType.Garlic: garlicCount++; break;
-            case FoodItem.FoodType.Gochu: gochuCount++; break;
+            case FoodItem.FoodType.Baechu:
+                baechuCount++;
+                totalBaechuCollected++;
+                break;
+            case FoodItem.FoodType.Garlic:
+                garlicCount++;
+                totalGarlicCollected++;
+                break;
+            case FoodItem.FoodType.Gochu:
+                gochuCount++;
+                totalGochuCollected++;
+                break;
         }
 
         UpdateUI();
@@ -78,19 +95,13 @@ public class FoodCounter : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-
-            // 오른쪽 위로 튀어 오르며 포물선 형태로 이동
             Vector3 position = Vector3.Lerp(start, end, t);
             position.y += Mathf.Sin(t * Mathf.PI) * 0.65f;
             item.position = position;
-
-            // 공중에서 빠르게 회전
             item.Rotate(0f, 0f, -720f * Time.deltaTime);
 
-            // 마지막 부분에서 작아지며 사라지는 효과
             float dissolve = Mathf.Clamp01((t - 0.45f) / 0.55f);
-            float scale = Mathf.Lerp(1f, 0.05f, dissolve);
-            item.localScale = startScale * scale;
+            item.localScale = startScale * Mathf.Lerp(1f, 0.05f, dissolve);
 
             if (sprite != null)
             {
