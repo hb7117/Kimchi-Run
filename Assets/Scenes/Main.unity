@@ -1043,8 +1043,8 @@ MonoBehaviour:
   - {fileID: 100000, guid: e3a4b5c6d7e84900aabbccddeeff0033, type: 3}
   minSpawnDelay: 3.5
   maxSpawnDelay: 4.5
-  minSpawnY: -1.8
-  maxSpawnY: -1.2
+  minSpawnY: -2.25
+  maxSpawnY: -1.65
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
