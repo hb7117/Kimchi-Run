@@ -12,18 +12,10 @@ public class Player : MonoBehaviour
     private int jumpCount = 0;
     private const int MaxJumpCount = 2;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Space) && jumpCount < MaxJumpCount)
         {
-            // Keep each jump consistent, even when the player is still moving vertically.
             PlayerRigidBody.linearVelocity = new Vector2(
                 PlayerRigidBody.linearVelocity.x,
                 0f
@@ -40,14 +32,25 @@ public class Player : MonoBehaviour
         if (collision.gameObject.name == "Platform")
         {
             if (jumpCount > 0)
-            {
                 PlayerAnimator.SetInteger("State", 2);
-            }
 
             jumpCount = 0;
         }
     }
+
     void OnTriggerEnter2D(Collider2D other)
+    {
+        HandleTrigger(other);
+    }
+
+    void OnTriggerStay2D(Collider2D other)
+    {
+        // A second check helps catch fast-moving food that enters an overlap late.
+        if (other.GetComponentInParent<FoodItem>() != null)
+            HandleTrigger(other);
+    }
+
+    void HandleTrigger(Collider2D other)
     {
         if (other.CompareTag("Hazard"))
         {
@@ -56,12 +59,14 @@ public class Player : MonoBehaviour
             return;
         }
 
-        FoodItem food = other.GetComponent<FoodItem>();
-        if (food != null)
+        FoodItem food = other.GetComponentInParent<FoodItem>();
+        if (food != null && food.TryCollect())
         {
             FoodCounter foodCounter = GetComponent<FoodCounter>();
-            if (foodCounter != null) foodCounter.Collect(food.foodType);
-            Destroy(other.gameObject);
+            if (foodCounter != null)
+                foodCounter.Collect(food.foodType);
+
+            Destroy(food.gameObject);
         }
     }
 }
