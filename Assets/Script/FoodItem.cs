@@ -18,4 +18,9 @@ public class FoodItem : MonoBehaviour
         collected = true;
         return true;
     }
+
+    public void CancelCollect()
+    {
+        collected = false;
+    }
 }
