@@ -63,13 +63,15 @@ public class Player : MonoBehaviour
     {
         if (other.CompareTag("Hazard"))
         {
+            // Lose one carried food item on every obstacle contact,
+            // independently of the health damage cooldown.
+            FoodCounter droppedFoodCounter = GetComponent<FoodCounter>();
+            if (droppedFoodCounter != null)
+                droppedFoodCounter.DropRandomItem();
+
             LifeSystem lifeSystem = GetComponent<LifeSystem>();
             if (lifeSystem != null && lifeSystem.TakeDamage())
             {
-                FoodCounter droppedFoodCounter = GetComponent<FoodCounter>();
-                if (droppedFoodCounter != null)
-                    droppedFoodCounter.DropRandomItem();
-
                 Vector2 impactPoint = other.ClosestPoint(transform.position);
                 CreateHitEffect(impactPoint);
             }
