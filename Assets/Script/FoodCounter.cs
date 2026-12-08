@@ -24,8 +24,11 @@ public class FoodCounter : MonoBehaviour
 
     void Awake()
     {
-        CreateUI();
-        UpdateUI();
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "MainMenu")
+        {
+            CreateUI();
+            UpdateUI();
+        }
     }
 
     public void Collect(FoodItem.FoodType type)
