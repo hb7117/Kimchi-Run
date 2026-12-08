@@ -94,14 +94,18 @@ public class Player : MonoBehaviour
 
     void CreateHitEffect(Vector2 position)
     {
+        // Keep the object inactive while configuring the ParticleSystem.
+        // This prevents its default play-on-awake behavior from starting playback
+        // before duration and the other modules have been configured.
         GameObject effectObject = new GameObject("Obstacle Hit Effect");
+        effectObject.SetActive(false);
         effectObject.transform.position = position;
 
         ParticleSystem particles = effectObject.AddComponent<ParticleSystem>();
         ParticleSystem.MainModule main = particles.main;
-        main.duration = 0.12f;
-        main.loop = false;
         main.playOnAwake = false;
+        main.loop = false;
+        main.duration = 0.12f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, hitEffectDuration);
         main.startSpeed = new ParticleSystem.MinMaxCurve(2.5f, 5.5f);
@@ -154,6 +158,8 @@ public class Player : MonoBehaviour
         ParticleSystemRenderer particleRenderer = effectObject.GetComponent<ParticleSystemRenderer>();
         particleRenderer.sortingOrder = 30;
 
+        // Activate only after all settings are complete, then start once.
+        effectObject.SetActive(true);
         particles.Play();
     }
 }
