@@ -36,9 +36,9 @@ public class LifeSystem : MonoBehaviour
         UpdateHearts();
     }
 
-    public void TakeDamage()
+    public bool TakeDamage()
     {
-        if (isDead || Time.time < nextDamageTime || currentLives <= 0) return;
+        if (isDead || Time.time < nextDamageTime || currentLives <= 0) return false;
 
         nextDamageTime = Time.time + damageCooldown;
         currentLives = Mathf.Max(0, currentLives - 1);
@@ -50,6 +50,8 @@ public class LifeSystem : MonoBehaviour
             ShowGameOver(); // Show immediately when the final heart is lost.
             StartCoroutine(DeathSequence());
         }
+
+        return true;
     }
 
     IEnumerator DeathSequence()
