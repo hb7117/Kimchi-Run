@@ -29,6 +29,33 @@ public class FoodSpawner : MonoBehaviour
         return instance.foodPrefabs[index];
     }
 
+    public static GameObject SpawnHealthPickup(Sprite healthSprite, LifeSystem owner)
+    {
+        if (instance == null || instance.foodPrefabs == null || instance.foodPrefabs.Length == 0 || healthSprite == null)
+            return null;
+
+        // Reuse the exact food prefab so size, collider and horizontal movement match normal food.
+        Vector3 position = instance.transform.position;
+        position.y = Random.Range(instance.minSpawnY, instance.maxSpawnY);
+        GameObject pickup = Instantiate(instance.foodPrefabs[0], position, Quaternion.identity);
+
+        FoodItem foodItem = pickup.GetComponent<FoodItem>();
+        if (foodItem != null)
+        {
+            foodItem.enabled = false;
+            Destroy(foodItem);
+        }
+
+        SpriteRenderer renderer = pickup.GetComponent<SpriteRenderer>();
+        if (renderer != null)
+            renderer.sprite = healthSprite;
+
+        HealthPickup healthPickup = pickup.AddComponent<HealthPickup>();
+        healthPickup.Initialize(owner);
+        pickup.name = "Health Pickup";
+        return pickup;
+    }
+
     void Start()
     {
         ScheduleNextSpawn();
