@@ -53,6 +53,15 @@ public class Player : MonoBehaviour
         {
             LifeSystem lifeSystem = GetComponent<LifeSystem>();
             if (lifeSystem != null) lifeSystem.TakeDamage();
+            return;
+        }
+
+        FoodItem food = other.GetComponent<FoodItem>();
+        if (food != null)
+        {
+            FoodCounter foodCounter = GetComponent<FoodCounter>();
+            if (foodCounter != null) foodCounter.Collect(food.foodType);
+            Destroy(other.gameObject);
         }
     }
 }
