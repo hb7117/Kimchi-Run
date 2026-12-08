@@ -39,7 +39,19 @@ public class FoodSpawner : MonoBehaviour
             return null;
 
         Vector3 position = instance.transform.position;
-        position.y = Random.Range(instance.minSpawnY, instance.maxSpawnY);
+        bool clearPositionFound = false;
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            position.y = Random.Range(instance.minSpawnY, instance.maxSpawnY);
+            if (!instance.HasHazardAtSpawnPoint(position))
+            {
+                clearPositionFound = true;
+                break;
+            }
+        }
+
+        if (!clearPositionFound) return null;
+
         GameObject pickup = Instantiate(instance.foodPrefabs[0], position, Quaternion.identity);
 
         FoodItem foodItem = pickup.GetComponent<FoodItem>();
