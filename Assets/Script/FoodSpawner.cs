@@ -78,11 +78,36 @@ public class FoodSpawner : MonoBehaviour
             nextFoodIndex++;
 
             Vector3 position = transform.position;
-            position.y = Random.Range(minSpawnY, maxSpawnY);
-            Instantiate(foodPrefab, position, Quaternion.identity);
+            bool clearPositionFound = false;
+
+            // Try several heights so food never spawns inside a hazard.
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                position.y = Random.Range(minSpawnY, maxSpawnY);
+                if (!HasHazardAtSpawnPoint(position))
+                {
+                    clearPositionFound = true;
+                    break;
+                }
+            }
+
+            if (clearPositionFound)
+                Instantiate(foodPrefab, position, Quaternion.identity);
         }
 
         ScheduleNextSpawn();
+    }
+
+    bool HasHazardAtSpawnPoint(Vector3 position)
+    {
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.3f), 0f);
+        foreach (Collider2D hit in nearby)
+        {
+            if (hit != null && hit.transform.root.CompareTag("Hazard"))
+                return true;
+        }
+
+        return false;
     }
 
     IEnumerator GoldBaechuSpawnRoutine()
@@ -107,7 +132,21 @@ public class FoodSpawner : MonoBehaviour
                 foodPrefabs != null && foodPrefabs.Length > 0)
             {
                 Vector3 position = transform.position;
-                position.y = Random.Range(minSpawnY, maxSpawnY);
+                bool clearPositionFound = false;
+
+                for (int attempt = 0; attempt < 12; attempt++)
+                {
+                    position.y = Random.Range(minSpawnY, maxSpawnY);
+                    if (!HasHazardAtSpawnPoint(position))
+                    {
+                        clearPositionFound = true;
+                        break;
+                    }
+                }
+
+                if (!clearPositionFound)
+                    continue;
+
                 activeGoldBaechu = Instantiate(foodPrefabs[0], position, Quaternion.identity);
 
                 FoodItem ordinaryFood = activeGoldBaechu.GetComponent<FoodItem>();
