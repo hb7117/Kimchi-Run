@@ -17,7 +17,6 @@ public class LifeSystem : MonoBehaviour
     public float firstPickupDelay = 10f;
     public float minPickupCooldown = 30f;
     public float maxPickupCooldown = 40f;
-    public float pickupSpawnDistance = 3f;
 
     private int currentLives;
     private float nextDamageTime;
@@ -84,27 +83,8 @@ public class LifeSystem : MonoBehaviour
     {
         if (heartOn == null || isDead || currentLives >= maxLives) return;
 
-        Vector3 spawnPosition = transform.position + new Vector3(
-            pickupSpawnDistance + Random.Range(0f, 1.5f),
-            Random.Range(0.65f, 1.25f),
-            0f
-        );
-
-        GameObject pickup = new GameObject("Health Pickup");
-        pickup.transform.position = spawnPosition;
-        pickup.transform.localScale = Vector3.one * 0.8f;
-
-        SpriteRenderer renderer = pickup.AddComponent<SpriteRenderer>();
-        renderer.sprite = heartOn;
-        renderer.sortingOrder = 20;
-
-        CircleCollider2D trigger = pickup.AddComponent<CircleCollider2D>();
-        trigger.isTrigger = true;
-        trigger.radius = 0.55f;
-
-        HealthPickup pickupScript = pickup.AddComponent<HealthPickup>();
-        pickupScript.Initialize(this);
-        activeHealthPickup = pickup;
+        // Use the same prefab, scale, collider and movement speed as normal food.
+        activeHealthPickup = FoodSpawner.SpawnHealthPickup(heartOn, this);
     }
 
     public void CollectHealthPickup(GameObject pickup)
