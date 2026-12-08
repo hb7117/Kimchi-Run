@@ -97,8 +97,24 @@ public class MainMenuPreview : MonoBehaviour
                 sprite.sortingOrder = 40;
             }
 
-            // Keep the runner visibly sprinting just above the title logo.
-            player.transform.position = new Vector3(-3.15f, 2.12f, playerOriginalPosition.z);
+            // Anchor the runner's feet directly to the top edge of the enlarged logo.
+            Camera menuCamera = Camera.main;
+            SpriteRenderer playerSprite = player.GetComponent<SpriteRenderer>();
+            if (menuCamera != null && playerSprite != null)
+            {
+                float logoTopScreenY = Screen.height * 0.66f + 72.75f * (Screen.height / 1080f);
+                float runnerScreenX = Screen.width * 0.34f;
+                float cameraDepth = Mathf.Abs(playerOriginalPosition.z - menuCamera.transform.position.z);
+                Vector3 logoTopWorld = menuCamera.ScreenToWorldPoint(
+                    new Vector3(runnerScreenX, logoTopScreenY, cameraDepth));
+                float runnerHalfHeight = playerSprite.bounds.extents.y;
+                player.transform.position = new Vector3(
+                    logoTopWorld.x, logoTopWorld.y + runnerHalfHeight, playerOriginalPosition.z);
+            }
+            else
+            {
+                player.transform.position = new Vector3(-3.15f, 2.75f, playerOriginalPosition.z);
+            }
         }
 
         nextSpawnTime = Time.unscaledTime + 0.35f;
