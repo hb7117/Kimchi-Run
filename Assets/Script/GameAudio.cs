@@ -151,9 +151,9 @@ public class GameAudio : MonoBehaviour
 
         Sprite menuButtonSprite = logoAsset != null ? logoAsset.menuButtonSprite : null;
         CreateMenuButton(backdrop.transform, "START", font,
-            new Vector2(0.5f, 0.405f), menuButtonSprite, StartGame);
+            new Vector2(0.5f, 0.405f), menuButtonSprite, false, StartGame);
         CreateMenuButton(backdrop.transform, "QUIT", font,
-            new Vector2(0.5f, 0.315f), menuButtonSprite, QuitGame);
+            new Vector2(0.5f, 0.315f), menuButtonSprite, true, QuitGame);
     }
 
 
@@ -192,13 +192,79 @@ public class GameAudio : MonoBehaviour
         rect.anchoredPosition = Vector2.zero;
     }
 
+    Sprite CreateButtonSpriteWithoutOriginalText(Sprite source)
+    {
+        if (source == null || !source.texture.isReadable) return source;
+
+        Rect sourceRect = source.rect;
+        int width = Mathf.RoundToInt(sourceRect.width);
+        int height = Mathf.RoundToInt(sourceRect.height);
+        Color32[] original = source.texture.GetPixels32();
+        int textureWidth = source.texture.width;
+        int startX = Mathf.RoundToInt(sourceRect.x);
+        int startY = Mathf.RoundToInt(sourceRect.y);
+        Color32[] cleaned = new Color32[width * height];
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                Color32 pixel = original[(startY + y) * textureWidth + startX + x];
+                cleaned[y * width + x] = pixel;
+
+                int brightness = (pixel.r + pixel.g + pixel.b) / 3;
+                if (pixel.a < 180 || brightness > 75) continue;
+
+                int above = y - 1;
+                while (above >= 0)
+                {
+                    Color32 candidate = original[(startY + above) * textureWidth + startX + x];
+                    if (candidate.a > 180 && (candidate.r + candidate.g + candidate.b) / 3 > 75)
+                        break;
+                    above--;
+                }
+
+                int below = y + 1;
+                while (below < height)
+                {
+                    Color32 candidate = original[(startY + below) * textureWidth + startX + x];
+                    if (candidate.a > 180 && (candidate.r + candidate.g + candidate.b) / 3 > 75)
+                        break;
+                    below++;
+                }
+
+                if (above >= 0 && below < height)
+                {
+                    Color32 top = original[(startY + above) * textureWidth + startX + x];
+                    Color32 bottom = original[(startY + below) * textureWidth + startX + x];
+                    float t = (y - above) / (float)(below - above);
+                    cleaned[y * width + x] = new Color32(
+                        (byte)Mathf.RoundToInt(Mathf.Lerp(top.r, bottom.r, t)),
+                        (byte)Mathf.RoundToInt(Mathf.Lerp(top.g, bottom.g, t)),
+                        (byte)Mathf.RoundToInt(Mathf.Lerp(top.b, bottom.b, t)), 255);
+                }
+            }
+        }
+
+        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        texture.name = "Quit Button - Text Replaced";
+        texture.filterMode = source.texture.filterMode;
+        texture.SetPixels32(cleaned);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, width, height),
+            source.pivot, source.pixelsPerUnit);
+    }
+
     void CreateMenuButton(Transform parent, string label, Font font,
-        Vector2 anchor, Sprite buttonSprite, UnityEngine.Events.UnityAction action)
+        Vector2 anchor, Sprite buttonSprite, bool replaceOriginalText,
+        UnityEngine.Events.UnityAction action)
     {
         GameObject buttonObject = new GameObject(label + " Button");
         buttonObject.transform.SetParent(parent, false);
         Image image = buttonObject.AddComponent<Image>();
-        image.sprite = buttonSprite;
+        image.sprite = replaceOriginalText
+            ? CreateButtonSpriteWithoutOriginalText(buttonSprite)
+            : buttonSprite;
         image.preserveAspect = true;
         image.color = Color.white;
         Button button = buttonObject.AddComponent<Button>();
@@ -218,8 +284,11 @@ public class GameAudio : MonoBehaviour
         rect.sizeDelta = new Vector2(430, 96);
         rect.anchoredPosition = Vector2.zero;
 
-        CreateMenuText(buttonObject.transform, label, font, 28,
-            Color.white, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
+        if (replaceOriginalText)
+        {
+            CreateMenuText(buttonObject.transform, "QUIT", font, 28,
+                Color.black, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
+        }
         button.onClick.AddListener(action);
     }
 
