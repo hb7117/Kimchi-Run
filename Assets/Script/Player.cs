@@ -66,9 +66,9 @@ public class Player : MonoBehaviour
             LifeSystem lifeSystem = GetComponent<LifeSystem>();
             if (lifeSystem != null && lifeSystem.TakeDamage())
             {
-                FoodCounter foodCounter = GetComponent<FoodCounter>();
-                if (foodCounter != null)
-                    foodCounter.DropRandomItem();
+                FoodCounter droppedFoodCounter = GetComponent<FoodCounter>();
+                if (droppedFoodCounter != null)
+                    droppedFoodCounter.DropRandomItem();
 
                 Vector2 impactPoint = other.ClosestPoint(transform.position);
                 CreateHitEffect(impactPoint);
