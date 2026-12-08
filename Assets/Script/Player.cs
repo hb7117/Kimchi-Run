@@ -11,6 +11,12 @@ public class Player : MonoBehaviour
 
     private int jumpCount = 0;
     private const int MaxJumpCount = 2;
+    private SpriteRenderer playerSpriteRenderer;
+
+    void Awake()
+    {
+        playerSpriteRenderer = GetComponent<SpriteRenderer>();
+    }
 
     void Update()
     {
@@ -45,7 +51,6 @@ public class Player : MonoBehaviour
 
     void OnTriggerStay2D(Collider2D other)
     {
-        // A second check helps catch fast-moving food that enters an overlap late.
         if (other.GetComponentInParent<FoodItem>() != null)
             HandleTrigger(other);
     }
@@ -60,13 +65,22 @@ public class Player : MonoBehaviour
         }
 
         FoodItem food = other.GetComponentInParent<FoodItem>();
-        if (food != null && food.TryCollect())
-        {
-            FoodCounter foodCounter = GetComponent<FoodCounter>();
-            if (foodCounter != null)
-                foodCounter.Collect(food.foodType);
+        if (food == null || !food.TryCollect())
+            return;
 
-            Destroy(food.gameObject);
+        // Collect only when the visible character sprite actually touches the visible food sprite.
+        SpriteRenderer foodRenderer = food.GetComponent<SpriteRenderer>();
+        if (playerSpriteRenderer == null || foodRenderer == null ||
+            !playerSpriteRenderer.bounds.Intersects(foodRenderer.bounds))
+        {
+            food.CancelCollect();
+            return;
         }
+
+        FoodCounter foodCounter = GetComponent<FoodCounter>();
+        if (foodCounter != null)
+            foodCounter.Collect(food.foodType);
+
+        Destroy(food.gameObject);
     }
 }
