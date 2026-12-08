@@ -1,4 +1,8 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 
 // Generates lightweight arcade-style music and impact SFX at runtime.
 public class GameAudio : MonoBehaviour
@@ -11,6 +15,7 @@ public class GameAudio : MonoBehaviour
     private AudioSource musicSource;
     private AudioSource sfxSource;
     private AudioClip damageClip;
+    private GameObject menuCanvas;
 
     public static void EnsureCreated()
     {
@@ -51,12 +56,133 @@ public class GameAudio : MonoBehaviour
 
         damageClip = CreateDamageClip();
         musicSource.clip = CreateBackgroundMusic();
-        musicSource.Play();
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        ShowMainMenu();
     }
 
     void OnDestroy()
     {
-        if (instance == this) instance = null;
+        if (instance == this)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            instance = null;
+        }
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ShowMainMenu();
+    }
+
+    void ShowMainMenu()
+    {
+        if (menuCanvas != null) return;
+
+        Time.timeScale = 0f;
+        musicSource.volume = musicVolume;
+        if (!musicSource.isPlaying) musicSource.Play();
+
+        if (EventSystem.current == null)
+        {
+            GameObject eventSystemObject = new GameObject("EventSystem");
+            eventSystemObject.AddComponent<EventSystem>();
+            eventSystemObject.AddComponent<InputSystemUIInputModule>();
+        }
+
+        menuCanvas = new GameObject("Main Menu Canvas");
+        menuCanvas.transform.SetParent(transform, false);
+
+        Canvas canvas = menuCanvas.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 500;
+        CanvasScaler scaler = menuCanvas.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        menuCanvas.AddComponent<GraphicRaycaster>();
+
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        GameObject backdrop = new GameObject("Main Menu Backdrop");
+        backdrop.transform.SetParent(menuCanvas.transform, false);
+        Image backdropImage = backdrop.AddComponent<Image>();
+        backdropImage.color = new Color(0.035f, 0.055f, 0.09f, 0.88f);
+        RectTransform backdropRect = backdrop.GetComponent<RectTransform>();
+        backdropRect.anchorMin = Vector2.zero;
+        backdropRect.anchorMax = Vector2.one;
+        backdropRect.offsetMin = Vector2.zero;
+        backdropRect.offsetMax = Vector2.zero;
+
+        CreateMenuText(backdrop.transform, "KIMCHI RUN", font, 112,
+            new Color(1f, 0.42f, 0.12f), new Vector2(0.5f, 0.66f), new Vector2(1100, 170));
+        CreateMenuText(backdrop.transform, "A LITTLE RUN. A LOT OF KIMCHI.",
+            font, 30, new Color(1f, 0.88f, 0.72f),
+            new Vector2(0.5f, 0.56f), new Vector2(1000, 70));
+        CreateMenuText(backdrop.transform, "SPACE  /  DOUBLE JUMP",
+            font, 25, new Color(0.75f, 0.84f, 0.92f),
+            new Vector2(0.5f, 0.25f), new Vector2(800, 60));
+
+        CreateMenuButton(backdrop.transform, "START GAME", font,
+            new Vector2(0.5f, 0.405f), new Color(0.92f, 0.24f, 0.12f), StartGame);
+        CreateMenuButton(backdrop.transform, "QUIT", font,
+            new Vector2(0.5f, 0.315f), new Color(0.20f, 0.27f, 0.36f), QuitGame);
+    }
+
+    void CreateMenuText(Transform parent, string value, Font font, int size,
+        Color color, Vector2 anchor, Vector2 dimensions)
+    {
+        GameObject textObject = new GameObject(value + " Text");
+        textObject.transform.SetParent(parent, false);
+        Text label = textObject.AddComponent<Text>();
+        label.font = font;
+        label.text = value;
+        label.fontSize = size;
+        label.fontStyle = FontStyle.Bold;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = color;
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = dimensions;
+        rect.anchoredPosition = Vector2.zero;
+    }
+
+    void CreateMenuButton(Transform parent, string label, Font font,
+        Vector2 anchor, Color color, UnityEngine.Events.UnityAction action)
+    {
+        GameObject buttonObject = new GameObject(label + " Button");
+        buttonObject.transform.SetParent(parent, false);
+        Image image = buttonObject.AddComponent<Image>();
+        image.color = color;
+        Button button = buttonObject.AddComponent<Button>();
+        button.targetGraphic = image;
+
+        ColorBlock colors = button.colors;
+        colors.highlightedColor = Color.Lerp(color, Color.white, 0.18f);
+        colors.pressedColor = Color.Lerp(color, Color.black, 0.18f);
+        button.colors = colors;
+
+        RectTransform rect = button.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = new Vector2(420, 76);
+        rect.anchoredPosition = Vector2.zero;
+
+        CreateMenuText(buttonObject.transform, label, font, 32,
+            Color.white, new Vector2(0.5f, 0.5f), new Vector2(400, 70));
+        button.onClick.AddListener(action);
+    }
+
+    void StartGame()
+    {
+        Time.timeScale = 1f;
+        musicSource.Stop();
+        if (menuCanvas != null) Destroy(menuCanvas);
+        menuCanvas = null;
+    }
+
+    void QuitGame()
+    {
+        Application.Quit();
     }
 
     AudioClip CreateDamageClip()
