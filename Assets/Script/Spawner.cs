@@ -20,7 +20,7 @@ public class Spawner : MonoBehaviour
         Vector3 spawnPosition = transform.position;
         if (randomObject.CompareTag("Hazard"))
         {
-            spawnPosition.y = -3.55f;
+            spawnPosition.y = -3.10f;
         }
         Instantiate(randomObject, spawnPosition, Quaternion.identity);
         Invoke("Spawn", Random.Range(minSpawnDelay, maxSpawnDelay));
