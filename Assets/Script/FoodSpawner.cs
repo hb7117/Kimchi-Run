@@ -5,8 +5,10 @@ public class FoodSpawner : MonoBehaviour
     public GameObject[] foodPrefabs;
     public float minSpawnDelay = 3.5f;
     public float maxSpawnDelay = 4.5f;
-    public float minSpawnY = -1.8f;
-    public float maxSpawnY = -1.2f;
+    public float minSpawnY = -2.25f;
+    public float maxSpawnY = -1.65f;
+
+    private int nextFoodIndex = 0;
 
     void Start()
     {
@@ -22,10 +24,13 @@ public class FoodSpawner : MonoBehaviour
     {
         if (foodPrefabs != null && foodPrefabs.Length > 0)
         {
-            GameObject food = foodPrefabs[Random.Range(0, foodPrefabs.Length)];
+            // Cycle through all three foods so each type appears regularly.
+            GameObject foodPrefab = foodPrefabs[nextFoodIndex % foodPrefabs.Length];
+            nextFoodIndex++;
+
             Vector3 position = transform.position;
             position.y = Random.Range(minSpawnY, maxSpawnY);
-            Instantiate(food, position, Quaternion.identity);
+            Instantiate(foodPrefab, position, Quaternion.identity);
         }
 
         ScheduleNextSpawn();
