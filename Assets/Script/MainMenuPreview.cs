@@ -27,6 +27,9 @@ public class MainMenuPreview : MonoBehaviour
     private bool foodCounterWasEnabled;
     private bool spawnerWasEnabled;
     private bool foodSpawnerWasEnabled;
+    private Vector3 playerOriginalScale;
+    private Canvas[] hiddenHudCanvases;
+    private bool[] hudCanvasWasEnabled;
     private float nextSpawnTime;
 
     public void BeginPreview()
@@ -47,9 +50,13 @@ public class MainMenuPreview : MonoBehaviour
             foodSpawner.enabled = false;
         }
 
+        HideGameplayHud();
+
         if (player != null)
         {
             playerOriginalPosition = player.transform.position;
+            playerOriginalScale = player.transform.localScale;
+            player.transform.localScale = playerOriginalScale * 0.5f;
             playerScriptWasEnabled = player.enabled;
             player.enabled = false;
 
@@ -124,6 +131,32 @@ public class MainMenuPreview : MonoBehaviour
         }
     }
 
+
+    void HideGameplayHud()
+    {
+        hiddenHudCanvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+        hudCanvasWasEnabled = new bool[hiddenHudCanvases.Length];
+
+        for (int i = 0; i < hiddenHudCanvases.Length; i++)
+        {
+            Canvas canvas = hiddenHudCanvases[i];
+            hudCanvasWasEnabled[i] = canvas.enabled;
+            if (canvas.name == "Life UI" || canvas.name == "Food Counter UI")
+                canvas.enabled = false;
+        }
+    }
+
+    void RestoreGameplayHud()
+    {
+        if (hiddenHudCanvases == null || hudCanvasWasEnabled == null) return;
+
+        for (int i = 0; i < hiddenHudCanvases.Length; i++)
+        {
+            if (hiddenHudCanvases[i] != null)
+                hiddenHudCanvases[i].enabled = hudCanvasWasEnabled[i];
+        }
+    }
+
     void SpawnPreviewObject()
     {
         if (obstacleSpawner == null || obstacleSpawner.gameObjects == null ||
@@ -146,12 +179,12 @@ public class MainMenuPreview : MonoBehaviour
 
         GameObject selected = choices[Random.Range(0, choices.Count)];
         Vector3 position = obstacleSpawner.transform.position;
-        float speed = 5f;
+        float speed = 2.5f;
 
         if (spawnHazard)
         {
             position.y = -3.10f;
-            speed = 6.2f;
+            speed = 3.1f;
         }
         else
         {
@@ -186,6 +219,7 @@ public class MainMenuPreview : MonoBehaviour
         if (player != null)
         {
             player.transform.position = playerOriginalPosition;
+            player.transform.localScale = playerOriginalScale;
 
             if (playerAnimator != null)
                 playerAnimator.updateMode = originalAnimatorUpdateMode;
@@ -207,6 +241,8 @@ public class MainMenuPreview : MonoBehaviour
             if (foodCounter != null) foodCounter.enabled = foodCounterWasEnabled;
             player.enabled = playerScriptWasEnabled;
         }
+
+        RestoreGameplayHud();
 
         if (obstacleSpawner != null) obstacleSpawner.enabled = spawnerWasEnabled;
         if (foodSpawner != null) foodSpawner.enabled = foodSpawnerWasEnabled;
