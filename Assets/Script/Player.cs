@@ -15,7 +15,7 @@ public class Player : MonoBehaviour
     public float hitEffectDuration = 0.75f;
 
     [Header("Gold Baechu Power")]
-    public float goldPowerScale = 5f;
+    public float goldPowerScale = 3.33f;
     public float goldPowerDuration = 7f;
     public float obstacleKnockbackForce = 9f;
 
@@ -133,8 +133,35 @@ public class Player : MonoBehaviour
     IEnumerator GoldPowerRoutine()
     {
         goldPowerActive = true;
+
+        // Growth and shrink animations are included in the total 7-second power duration.
+        const float transitionDuration = 0.6f;
+        float holdDuration = Mathf.Max(0f, goldPowerDuration - transitionDuration * 2f);
+        float elapsed = 0f;
+
+        // Smoothly grow to the powered-up size.
+        while (elapsed < transitionDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / transitionDuration);
+            float eased = t * t * (3f - 2f * t);
+            transform.localScale = Vector3.Lerp(originalScale, originalScale * goldPowerScale, eased);
+            yield return null;
+        }
+
         transform.localScale = originalScale * goldPowerScale;
-        yield return new WaitForSeconds(goldPowerDuration);
+        yield return new WaitForSeconds(holdDuration);
+
+        // Smoothly return to the original size before the 7-second effect ends.
+        elapsed = 0f;
+        while (elapsed < transitionDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / transitionDuration);
+            float eased = t * t * (3f - 2f * t);
+            transform.localScale = Vector3.Lerp(originalScale * goldPowerScale, originalScale, eased);
+            yield return null;
+        }
 
         transform.localScale = originalScale;
         goldPowerActive = false;
