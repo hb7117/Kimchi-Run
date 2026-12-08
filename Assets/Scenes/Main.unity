@@ -504,6 +504,7 @@ GameObject:
   - component: {fileID: 1343251924}
   - component: {fileID: 1343251925}
   - component: {fileID: 1343251926}
+  - component: {fileID: 1343251927}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1047,6 +1048,19 @@ MonoBehaviour:
   maxSpawnY: -1.9
   goldBaechuSprite: {fileID: 2834632176032406068, guid: 9b345a897aa3843949d636af1b22f235, type: 3}
   goldBaechuSpawnInterval: 30
+--- !u!114 &1343251927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343251918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c4b7d2e1a6f4380b5d9e2c7a1f63480, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  logoSprite: {fileID: 4369572136041557648, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
