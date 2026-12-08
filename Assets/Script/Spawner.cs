@@ -11,7 +11,7 @@ public class Spawner : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 1.5f);
+        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 3f);
     }
 
     void Spawn()
@@ -23,11 +23,26 @@ public class Spawner : MonoBehaviour
             spawnPosition.y = -3.10f;
         }
         // Keep hazards from appearing on top of food or recovery pickups.
-        if (!HasPickupAtSpawnPoint(spawnPosition))
+        if (!HasPickupAtSpawnPoint(spawnPosition) &&
+            !HasObstacleAtSpawnPoint(spawnPosition, randomObject))
             Instantiate(randomObject, spawnPosition, Quaternion.identity);
 
         // 1.5x the original spawn frequency (one-third shorter interval).
-        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 1.5f);
+        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 3f);
+    }
+
+    bool HasObstacleAtSpawnPoint(Vector3 position, GameObject objectToSpawn)
+    {
+        if (!objectToSpawn.CompareTag("Hazard")) return false;
+
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.15f, 1.15f), 0f);
+        foreach (Collider2D hit in nearby)
+        {
+            if (hit != null && hit.transform.root.CompareTag("Hazard"))
+                return true;
+        }
+
+        return false;
     }
 
     bool HasPickupAtSpawnPoint(Vector3 position)
