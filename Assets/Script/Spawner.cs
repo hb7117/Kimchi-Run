@@ -27,7 +27,7 @@ public class Spawner : MonoBehaviour
             !HasObstacleAtSpawnPoint(spawnPosition, randomObject))
             Instantiate(randomObject, spawnPosition, Quaternion.identity);
 
-        // 1.5x the original spawn frequency (one-third shorter interval).
+        // Twice the previous spawn frequency; the original interval is divided by three.
         Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 3f);
     }
 
@@ -47,7 +47,7 @@ public class Spawner : MonoBehaviour
 
     bool HasPickupAtSpawnPoint(Vector3 position)
     {
-        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.3f), 0f);
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.8f), 0f);
         foreach (Collider2D hit in nearby)
         {
             if (hit == null) continue;
