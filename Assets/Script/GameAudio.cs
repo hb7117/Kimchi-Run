@@ -60,7 +60,8 @@ public class GameAudio : MonoBehaviour
         damageClip = CreateDamageClip();
         musicSource.clip = CreateBackgroundMusic();
         SceneManager.sceneLoaded += OnSceneLoaded;
-        ShowMainMenu();
+        if (SceneManager.GetActiveScene().name == "MainMenu")
+            ShowMainMenu();
     }
 
     void OnDestroy()
@@ -74,7 +75,26 @@ public class GameAudio : MonoBehaviour
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        ShowMainMenu();
+        if (scene.name == "MainMenu")
+        {
+            ShowMainMenu();
+            return;
+        }
+
+        IsMainMenuActive = false;
+        Time.timeScale = 1f;
+        musicSource.Stop();
+        if (menuPreview != null)
+        {
+            menuPreview.EndPreview();
+            Destroy(menuPreview);
+            menuPreview = null;
+        }
+        if (menuCanvas != null)
+        {
+            Destroy(menuCanvas);
+            menuCanvas = null;
+        }
     }
 
     void ShowMainMenu()
@@ -210,6 +230,7 @@ public class GameAudio : MonoBehaviour
         musicSource.Stop();
         if (menuCanvas != null) Destroy(menuCanvas);
         menuCanvas = null;
+        SceneManager.LoadScene("Main");
     }
 
     void QuitGame()
