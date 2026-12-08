@@ -94,10 +94,14 @@ public class FoodSpawner : MonoBehaviour
             yield return null;
         }
 
-        // First golden baechu appears 30 seconds after the collection requirement is met.
+        // Spawn immediately when the collection requirement is met, then wait 30 seconds between spawns.
+        bool firstSpawn = true;
         while (true)
         {
-            yield return new WaitForSeconds(goldBaechuSpawnInterval);
+            if (!firstSpawn)
+                yield return new WaitForSeconds(goldBaechuSpawnInterval);
+
+            firstSpawn = false;
 
             if (activeGoldBaechu == null && goldBaechuSprite != null &&
                 foodPrefabs != null && foodPrefabs.Length > 0)
