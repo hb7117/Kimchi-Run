@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Player : MonoBehaviour
@@ -13,13 +14,22 @@ public class Player : MonoBehaviour
     public int hitParticleCount = 38;
     public float hitEffectDuration = 0.75f;
 
+    [Header("Gold Baechu Power")]
+    public float goldPowerScale = 5f;
+    public float goldPowerDuration = 7f;
+    public float obstacleKnockbackForce = 9f;
+
     private int jumpCount = 0;
     private const int MaxJumpCount = 2;
     private SpriteRenderer playerSpriteRenderer;
+    private Vector3 originalScale;
+    private bool goldPowerActive;
+    private Coroutine goldPowerRoutine;
 
     void Awake()
     {
         playerSpriteRenderer = GetComponent<SpriteRenderer>();
+        originalScale = transform.localScale;
     }
 
     void Update()
@@ -55,14 +65,29 @@ public class Player : MonoBehaviour
 
     void OnTriggerStay2D(Collider2D other)
     {
-        if (other.GetComponentInParent<FoodItem>() != null)
+        if (other.GetComponentInParent<FoodItem>() != null ||
+            other.GetComponentInParent<GoldBaechuPickup>() != null)
             HandleTrigger(other);
     }
 
     void HandleTrigger(Collider2D other)
     {
+        GoldBaechuPickup goldPickup = other.GetComponentInParent<GoldBaechuPickup>();
+        if (goldPickup != null && goldPickup.TryCollect())
+        {
+            ActivateGoldPower();
+            Destroy(goldPickup.gameObject);
+            return;
+        }
+
         if (other.CompareTag("Hazard"))
         {
+            if (goldPowerActive)
+            {
+                KnockAwayObstacle(other.gameObject);
+                return;
+            }
+
             // Lose one carried food item on every obstacle contact,
             // independently of the health damage cooldown.
             FoodCounter droppedFoodCounter = GetComponent<FoodCounter>();
@@ -82,7 +107,6 @@ public class Player : MonoBehaviour
         if (food == null || !food.TryCollect())
             return;
 
-        // Collect only when the visible character sprite actually touches the visible food sprite.
         SpriteRenderer foodRenderer = food.GetComponent<SpriteRenderer>();
         if (playerSpriteRenderer == null || foodRenderer == null ||
             !playerSpriteRenderer.bounds.Intersects(foodRenderer.bounds))
@@ -98,9 +122,60 @@ public class Player : MonoBehaviour
         Destroy(food.gameObject);
     }
 
+    void ActivateGoldPower()
+    {
+        if (goldPowerRoutine != null)
+            StopCoroutine(goldPowerRoutine);
+
+        goldPowerRoutine = StartCoroutine(GoldPowerRoutine());
+    }
+
+    IEnumerator GoldPowerRoutine()
+    {
+        goldPowerActive = true;
+        transform.localScale = originalScale * goldPowerScale;
+        yield return new WaitForSeconds(goldPowerDuration);
+
+        transform.localScale = originalScale;
+        goldPowerActive = false;
+        goldPowerRoutine = null;
+    }
+
+    void KnockAwayObstacle(GameObject obstacle)
+    {
+        if (obstacle == null) return;
+
+        Collider2D obstacleCollider = obstacle.GetComponent<Collider2D>();
+        if (obstacleCollider != null)
+            obstacleCollider.enabled = false;
+
+        Mover mover = obstacle.GetComponent<Mover>();
+        if (mover != null) mover.enabled = false;
+
+        ObstacleAnimation animation = obstacle.GetComponent<ObstacleAnimation>();
+        if (animation != null) animation.enabled = false;
+
+        DeliveryExhaust exhaust = obstacle.GetComponent<DeliveryExhaust>();
+        if (exhaust != null) exhaust.enabled = false;
+
+        Rigidbody2D obstacleBody = obstacle.GetComponent<Rigidbody2D>();
+        if (obstacleBody == null)
+            obstacleBody = obstacle.AddComponent<Rigidbody2D>();
+
+        obstacleBody.bodyType = RigidbodyType2D.Dynamic;
+        obstacleBody.gravityScale = 1.5f;
+        obstacleBody.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        obstacleBody.linearVelocity = new Vector2(
+            Random.Range(6f, 9f),
+            Random.Range(5f, 8f)
+        );
+        obstacleBody.angularVelocity = Random.Range(-600f, 600f);
+
+        Destroy(obstacle, 2f);
+    }
+
     void CreateHitEffect(Vector2 position)
     {
-        // Configure while inactive so the system cannot start before setup is complete.
         GameObject effectObject = new GameObject("Obstacle Hit Effect");
         effectObject.SetActive(false);
         effectObject.transform.position = position;
@@ -165,7 +240,6 @@ public class Player : MonoBehaviour
         ParticleSystemRenderer particleRenderer = effectObject.GetComponent<ParticleSystemRenderer>();
         particleRenderer.sortingOrder = 30;
 
-        // Activate only after all settings are complete, then start once.
         effectObject.SetActive(true);
         particles.Play();
     }
