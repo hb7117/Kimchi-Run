@@ -53,7 +53,7 @@ public class FoodCounter : MonoBehaviour
         }
         UpdateUI();
 
-        Vector3 dropPosition = transform.position + new Vector3(0.9f, 0.45f, 0f);
+        Vector3 dropPosition = transform.position + new Vector3(-0.9f, 0.45f, 0f);
         GameObject droppedItem = Instantiate(prefab, dropPosition, Quaternion.identity);
         StartCoroutine(DropAnimation(droppedItem.transform));
     }
