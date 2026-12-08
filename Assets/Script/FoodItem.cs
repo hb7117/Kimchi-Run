@@ -11,10 +11,16 @@ public class FoodItem : MonoBehaviour
 
     public FoodType foodType;
     private bool collected;
+    private float collectableAfterTime;
+
+    public void SetCollectDelay(float seconds)
+    {
+        collectableAfterTime = Time.time + Mathf.Max(0f, seconds);
+    }
 
     public bool TryCollect()
     {
-        if (collected) return false;
+        if (collected || Time.time < collectableAfterTime) return false;
         collected = true;
         return true;
     }
