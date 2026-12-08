@@ -191,29 +191,80 @@ public class GameAudio : MonoBehaviour
         rect.anchoredPosition = Vector2.zero;
     }
 
+    Sprite CreateMenuButtonSprite()
+    {
+        const int width = 256;
+        const int height = 88;
+        const int radius = 18;
+        const int border = 4;
+        Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        texture.name = "Kimchi Run Menu Button";
+        texture.filterMode = FilterMode.Bilinear;
+        Color32 transparent = new Color32(0, 0, 0, 0);
+        Color32 edge = new Color32(239, 91, 43, 255);
+        Color32 fill = new Color32(43, 39, 36, 248);
+        Color32 accent = new Color32(255, 178, 72, 255);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int dx = x < radius ? radius - x : (x >= width - radius ? x - (width - radius - 1) : 0);
+                int dy = y < radius ? radius - y : (y >= height - radius ? y - (height - radius - 1) : 0);
+                bool corner = dx > 0 && dy > 0;
+                float distance = corner ? Mathf.Sqrt(dx * dx + dy * dy) : 0f;
+                if (corner && distance > radius)
+                {
+                    texture.SetPixel(x, y, transparent);
+                    continue;
+                }
+
+                bool insideBorder = x < border || x >= width - border || y < border || y >= height - border;
+                Color32 pixel = insideBorder ? edge : fill;
+                if (y >= height - 7 && y < height - 4 && x > 20 && x < width - 20)
+                    pixel = accent;
+                texture.SetPixel(x, y, pixel);
+            }
+        }
+
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, width, height),
+            new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
+            new Vector4(22, 22, 22, 22));
+    }
+
     void CreateMenuButton(Transform parent, string label, Font font,
         Vector2 anchor, Color color, UnityEngine.Events.UnityAction action)
     {
         GameObject buttonObject = new GameObject(label + " Button");
         buttonObject.transform.SetParent(parent, false);
         Image image = buttonObject.AddComponent<Image>();
+        image.sprite = CreateMenuButtonSprite();
+        image.type = Image.Type.Sliced;
         image.color = color;
         Button button = buttonObject.AddComponent<Button>();
         button.targetGraphic = image;
+        button.transition = Selectable.Transition.ColorTint;
 
         ColorBlock colors = button.colors;
-        colors.highlightedColor = Color.Lerp(color, Color.white, 0.18f);
-        colors.pressedColor = Color.Lerp(color, Color.black, 0.18f);
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1f, 0.82f, 0.66f, 1f);
+        colors.pressedColor = new Color(0.78f, 0.78f, 0.78f, 1f);
+        colors.fadeDuration = 0.08f;
         button.colors = colors;
+
+        Shadow shadow = buttonObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
+        shadow.effectDistance = new Vector2(0f, -5f);
 
         RectTransform rect = button.GetComponent<RectTransform>();
         rect.anchorMin = anchor;
         rect.anchorMax = anchor;
-        rect.sizeDelta = new Vector2(420, 76);
+        rect.sizeDelta = new Vector2(430, 82);
         rect.anchoredPosition = Vector2.zero;
 
-        CreateMenuText(buttonObject.transform, label, font, 32,
-            Color.white, new Vector2(0.5f, 0.5f), new Vector2(400, 70));
+        CreateMenuText(buttonObject.transform, label, font, 30,
+            new Color(1f, 0.94f, 0.82f), new Vector2(0.5f, 0.5f), new Vector2(400, 72));
         button.onClick.AddListener(action);
     }
 
