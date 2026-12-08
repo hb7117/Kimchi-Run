@@ -1045,6 +1045,8 @@ MonoBehaviour:
   maxSpawnDelay: 4.5
   minSpawnY: -2.5
   maxSpawnY: -1.9
+  goldBaechuSprite: {fileID: 2834632176032406068, guid: 9b345a897aa3843949d636af1b22f235, type: 3}
+  goldBaechuSpawnInterval: 30
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
