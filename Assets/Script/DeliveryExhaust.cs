@@ -7,7 +7,7 @@ public class DeliveryExhaust : MonoBehaviour
     [SerializeField] private float puffLifetime = 0.7f;
     [SerializeField] private Vector2 exhaustOffset = new Vector2(0.38f, -0.2f);
     [SerializeField] private float driftSpeed = 0.62f;
-    [SerializeField] private float puffSize = 0.85f;
+    [SerializeField] private float puffSize = 4.25f;
 
     private float nextEmitTime;
     private static Sprite puffSprite;
@@ -40,7 +40,7 @@ public class DeliveryExhaust : MonoBehaviour
         renderer.sprite = puffSprite;
         renderer.sortingLayerID = 0;
         renderer.sortingOrder = 6;
-        renderer.color = new Color(0.72f, 0.76f, 0.79f, 0.72f);
+        renderer.color = new Color(0.78f, 0.82f, 0.85f, 0.95f);
 
         float size = puffSize * Random.Range(0.8f, 1.2f);
         puff.transform.localScale = Vector3.one * size;
