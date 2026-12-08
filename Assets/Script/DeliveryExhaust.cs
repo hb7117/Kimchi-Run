@@ -7,7 +7,7 @@ public class DeliveryExhaust : MonoBehaviour
     [SerializeField] private float puffLifetime = 0.7f;
     [SerializeField] private Vector2 exhaustOffset = new Vector2(0.38f, -0.2f);
     [SerializeField] private float driftSpeed = 0.62f;
-    [SerializeField] private float puffSize = 4.25f;
+    [SerializeField] private float puffSize = 42.5f;
 
     private float nextEmitTime;
     private static Sprite puffSprite;
