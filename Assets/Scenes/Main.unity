@@ -502,6 +502,7 @@ GameObject:
   - component: {fileID: 1343251922}
   - component: {fileID: 1343251923}
   - component: {fileID: 1343251924}
+  - component: {fileID: 1343251925}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -689,6 +690,22 @@ MonoBehaviour:
   JumpForce: 15
   PlayerRigidBody: {fileID: 1343251922}
   PlayerAnimator: {fileID: 1343251919}
+--- !u!114 &1343251925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343251918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8d4a7f2e19b4c6d8a0f123456789abc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  maxLives: 5
+  heartOn: {fileID: -5190086840121592426, guid: 40c93d82c846f4d5cb113d7bbce8d4dd, type: 3}
+  heartOff: {fileID: 3054613455101831404, guid: f5857ce543b904a8a92530a664929e5b, type: 3}
+  damageCooldown: 1
 --- !u!1 &1876181347
 GameObject:
   m_ObjectHideFlags: 0
