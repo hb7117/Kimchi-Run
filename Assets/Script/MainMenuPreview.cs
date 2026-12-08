@@ -91,7 +91,7 @@ public class MainMenuPreview : MonoBehaviour
             }
 
             // Keep the runner visibly sprinting just above the title logo.
-            player.transform.position = new Vector3(0f, 2.45f, playerOriginalPosition.z);
+            player.transform.position = new Vector3(0f, 2.75f, playerOriginalPosition.z);
         }
 
         nextSpawnTime = Time.unscaledTime + 0.35f;
