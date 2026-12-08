@@ -2,6 +2,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 public class LifeSystem : MonoBehaviour
 {
@@ -13,13 +15,13 @@ public class LifeSystem : MonoBehaviour
 
     [Header("Death")]
     public float deathBounceForce = 5f;
-    public float fallThroughDelay = 0.4f;
-    public float gameOverDelay = 1.8f;
+    public float pauseAfterLanding = 0.15f;
 
     private int currentLives;
     private float nextDamageTime;
     private Image[] heartImages;
     private bool isDead;
+    private bool hasLandedAfterDeath;
     private Rigidbody2D playerBody;
     private Collider2D playerCollider;
     private SpriteRenderer playerRenderer;
@@ -45,13 +47,13 @@ public class LifeSystem : MonoBehaviour
         if (currentLives == 0)
         {
             isDead = true;
+            ShowGameOver(); // Show immediately when the final heart is lost.
             StartCoroutine(DeathSequence());
         }
     }
 
     IEnumerator DeathSequence()
     {
-        // Stop player input and launch the character upward for a brief bounce.
         Player player = GetComponent<Player>();
         if (player != null) player.enabled = false;
 
@@ -62,12 +64,21 @@ public class LifeSystem : MonoBehaviour
             playerBody.AddForce(Vector2.up * deathBounceForce, ForceMode2D.Impulse);
         }
 
-        yield return new WaitForSeconds(fallThroughDelay);
+        // Wait for the upward bounce and the first landing on the floor.
+        float elapsed = 0f;
+        while (!hasLandedAfterDeath && elapsed < 3f)
+        {
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
 
-        // Disable collision so the character can fall through the floor.
+        if (hasLandedAfterDeath)
+            yield return new WaitForSeconds(pauseAfterLanding);
+
+        // Only after the floor impact, disable collision so the character falls away.
         if (playerCollider != null) playerCollider.enabled = false;
 
-        float elapsed = 0f;
+        elapsed = 0f;
         while (transform.position.y > -7f && elapsed < 3f)
         {
             elapsed += Time.deltaTime;
@@ -76,15 +87,16 @@ public class LifeSystem : MonoBehaviour
 
         if (playerRenderer != null) playerRenderer.enabled = false;
         if (playerBody != null) playerBody.simulated = false;
+    }
 
-        yield return new WaitForSeconds(Mathf.Max(0f, gameOverDelay - fallThroughDelay));
-        ShowGameOver();
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (isDead && collision.gameObject.name == "Platform")
+            hasLandedAfterDeath = true;
     }
 
     void ShowGameOver()
     {
-        Time.timeScale = 0f;
-
         GameObject canvasObject = new GameObject("Game Over Canvas");
         Canvas canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -93,6 +105,14 @@ public class LifeSystem : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasObject.AddComponent<GraphicRaycaster>();
+
+        // Ensure the Restart button can receive clicks even if the scene has no EventSystem.
+        if (EventSystem.current == null)
+        {
+            GameObject eventSystemObject = new GameObject("EventSystem");
+            eventSystemObject.AddComponent<EventSystem>();
+            eventSystemObject.AddComponent<InputSystemUIInputModule>();
+        }
 
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -184,10 +204,5 @@ public class LifeSystem : MonoBehaviour
             heartImages[i].sprite = i < currentLives ? heartOn : heartOff;
             heartImages[i].enabled = heartImages[i].sprite != null;
         }
-    }
-
-    void OnDestroy()
-    {
-        if (isDead) Time.timeScale = 1f;
     }
 }
