@@ -45,6 +45,7 @@ public class LifeSystem : MonoBehaviour
         nextDamageTime = Time.time + damageCooldown;
         currentLives = Mathf.Max(0, currentLives - 1);
         UpdateHearts();
+        GameAudio.PlayDamage();
 
         if (currentLives == 0)
         {
