@@ -503,6 +503,7 @@ GameObject:
   - component: {fileID: 1343251923}
   - component: {fileID: 1343251924}
   - component: {fileID: 1343251925}
+  - component: {fileID: 1343251926}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -964,6 +965,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2118016209}
   - component: {fileID: 2118016208}
+  - component: {fileID: 2118016210}
   m_Layer: 0
   m_Name: Building Spwner
   m_TagString: Untagged
@@ -983,8 +985,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2b3768bdf03c435ea218e12f0c5c145, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minSpawnDelay: 1
-  maxSpawnDelay: 2
+  minSpawnDelay: 1.5
+  maxSpawnDelay: 2.3
   gameObjects:
   - {fileID: 5785146269133586889, guid: e2bb82e9d3c924abb98a63514813920d, type: 3}
   - {fileID: 5785146269133586889, guid: f0fbafc504f784530ab9e295a91f089b, type: 3}
@@ -1008,6 +1010,41 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1343251926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343251918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c72b8f4a1e3d4c9f9a6b2d7e8f104325, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  baechuSprite: {fileID: -2925002341216333216, guid: d45f7a3ddead145c8832a4e4a76d7153, type: 3}
+  garlicSprite: {fileID: -8944997348610683000, guid: dd148cb6d07b74301ab033f7cb9df4b2, type: 3}
+  gochuSprite: {fileID: 49480121399713621, guid: 67ea1ec0b4373492dbe41dbfcac293a7, type: 3}
+--- !u!114 &2118016210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2118016207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d83c9a5b2f4e4d0a8b7c6e5f1a203546, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  foodPrefabs:
+  - {fileID: 100000, guid: e1a2b3c4d5e6478899aabbccddee0011, type: 3}
+  - {fileID: 100000, guid: e2a3b4c5d6e74899aabbccddeeff0022, type: 3}
+  - {fileID: 100000, guid: e3a4b5c6d7e84900aabbccddeeff0033, type: 3}
+  minSpawnDelay: 3.5
+  maxSpawnDelay: 4.5
+  minSpawnY: -1.8
+  maxSpawnY: -1.2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
