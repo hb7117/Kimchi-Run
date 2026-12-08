@@ -953,7 +953,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2747ad600524f4d0484bdf3c838079e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  scrollSpeed: 2
+  scrollSpeed: 2.6
   meshRenderer: {fileID: 2009621273}
 --- !u!1 &2118016207
 GameObject:
