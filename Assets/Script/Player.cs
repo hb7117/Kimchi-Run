@@ -9,7 +9,9 @@ public class Player : MonoBehaviour
     public Rigidbody2D PlayerRigidBody;
     public Animator PlayerAnimator;
 
-    private bool isGrounded = true;
+    private int jumpCount = 0;
+    private const int MaxJumpCount = 2;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -19,10 +21,16 @@ public class Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        if (Input.GetKeyDown(KeyCode.Space) && jumpCount < MaxJumpCount)
         {
+            // Keep each jump consistent, even when the player is still moving vertically.
+            PlayerRigidBody.linearVelocity = new Vector2(
+                PlayerRigidBody.linearVelocity.x,
+                0f
+            );
+
             PlayerRigidBody.AddForceY(JumpForce, ForceMode2D.Impulse);
-            isGrounded = false;
+            jumpCount++;
             PlayerAnimator.SetInteger("State", 1);
         }
     }
@@ -31,11 +39,12 @@ public class Player : MonoBehaviour
     {
         if (collision.gameObject.name == "Platform")
         {
-            if (!isGrounded)
+            if (jumpCount > 0)
             {
                 PlayerAnimator.SetInteger("State", 2);
             }
-            isGrounded = true;
+
+            jumpCount = 0;
         }
     }
 }
