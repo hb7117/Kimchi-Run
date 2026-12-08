@@ -34,8 +34,11 @@ public class LifeSystem : MonoBehaviour
         playerBody = GetComponent<Rigidbody2D>();
         playerCollider = GetComponent<Collider2D>();
         playerRenderer = GetComponent<SpriteRenderer>();
-        CreateHeartUI();
-        UpdateHearts();
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "MainMenu")
+        {
+            CreateHeartUI();
+            UpdateHearts();
+        }
     }
 
     public bool TakeDamage()
