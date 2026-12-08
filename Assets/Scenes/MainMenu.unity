@@ -1063,6 +1063,7 @@ MonoBehaviour:
   logoLeft: {fileID: 4369572136041557648, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
   logoCenter: {fileID: 3918735734063839423, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
   logoRight: {fileID: 8126443836680682420, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
+  menuButtonSprite: {fileID: -3500759553075992606, guid: 30900e742aa5c47c6a90bbca4f6ae3bc, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
