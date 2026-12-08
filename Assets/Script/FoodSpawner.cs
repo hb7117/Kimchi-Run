@@ -112,7 +112,7 @@ public class FoodSpawner : MonoBehaviour
 
     bool HasHazardAtSpawnPoint(Vector3 position)
     {
-        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.3f), 0f);
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.8f), 0f);
         foreach (Collider2D hit in nearby)
         {
             if (hit != null && hit.transform.root.CompareTag("Hazard"))
