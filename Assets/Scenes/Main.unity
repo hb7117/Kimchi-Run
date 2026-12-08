@@ -1060,7 +1060,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c4b7d2e1a6f4380b5d9e2c7a1f63480, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  logoSprite: {fileID: 4369572136041557648, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
+  logoLeft: {fileID: 4369572136041557648, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
+  logoCenter: {fileID: 3918735734063839423, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
+  logoRight: {fileID: 8126443836680682420, guid: 1c38779ec713848de9d84fce7b544543, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
