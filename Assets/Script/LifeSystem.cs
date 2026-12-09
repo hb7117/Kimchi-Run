@@ -240,6 +240,8 @@ public class LifeSystem : MonoBehaviour
 
         if (currentLives <= 0)
             EndGame();
+        else if (pickupRoutine == null)
+            pickupRoutine = StartCoroutine(HealthPickupRoutine());
     }
 
     void EndGame()
