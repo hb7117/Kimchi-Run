@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.EventSystems;
 
 public class LifeSystem : MonoBehaviour
 {
@@ -171,15 +172,32 @@ public class LifeSystem : MonoBehaviour
         GameObject buttonObject = new GameObject("Restart Button");
         buttonObject.transform.SetParent(panel.transform, false);
         Image buttonImage = buttonObject.AddComponent<Image>();
-        buttonImage.color = new Color(0.85f, 0.2f, 0.12f, 1f);
+        MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
+        if (logoAsset != null && logoAsset.menuButtonSprite != null)
+        {
+            buttonImage.sprite = logoAsset.menuButtonSprite;
+            buttonImage.preserveAspect = true;
+        }
+        buttonImage.color = new Color(1f, 0.32f, 0.27f, 1f);
+
         Button button = buttonObject.AddComponent<Button>();
+        button.targetGraphic = buttonImage;
+        button.transition = Selectable.Transition.ColorTint;
+        ColorBlock buttonColors = button.colors;
+        buttonColors.normalColor = Color.white;
+        buttonColors.highlightedColor = new Color(1f, 0.68f, 0.62f, 1f);
+        buttonColors.pressedColor = new Color(0.78f, 0.24f, 0.2f, 1f);
+        buttonColors.fadeDuration = 0.08f;
+        button.colors = buttonColors;
+
         RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
         buttonRect.anchorMin = new Vector2(0.5f, 0.38f);
         buttonRect.anchorMax = new Vector2(0.5f, 0.38f);
-        buttonRect.sizeDelta = new Vector2(360, 100);
+        buttonRect.sizeDelta = new Vector2(430, 96);
         buttonRect.anchoredPosition = Vector2.zero;
-        CreateText(buttonObject.transform, "RESTART", font, 42,
-            new Vector2(0.5f, 0.5f), new Vector2(340, 90));
+        CreateText(buttonObject.transform, "RESTART", font, 38,
+            new Vector2(0.5f, 0.5f), new Vector2(400, 82));
+        AddRestartButtonSounds(button);
         button.onClick.AddListener(RestartGame);
     }
 
@@ -200,6 +218,20 @@ public class LifeSystem : MonoBehaviour
         rect.anchorMax = anchor;
         rect.sizeDelta = size;
         rect.anchoredPosition = Vector2.zero;
+    }
+
+    void AddRestartButtonSounds(Button button)
+    {
+        if (button == null) return;
+
+        button.onClick.AddListener(GameAudio.PlayButtonClickSfx);
+        EventTrigger trigger = button.gameObject.GetComponent<EventTrigger>();
+        if (trigger == null) trigger = button.gameObject.AddComponent<EventTrigger>();
+
+        EventTrigger.Entry hoverEntry = new EventTrigger.Entry();
+        hoverEntry.eventID = EventTriggerType.PointerEnter;
+        hoverEntry.callback.AddListener(_ => GameAudio.PlayButtonHoverSfx());
+        trigger.triggers.Add(hoverEntry);
     }
 
     void RestartGame()
