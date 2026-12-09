@@ -295,6 +295,13 @@ public class GameAudio : MonoBehaviour
     }
 
 
+    Font GetKoreanFont()
+    {
+        Font koreanFont = Font.CreateDynamicFontFromOSFont(
+            new string[] { "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Arial Unicode MS" }, 24);
+        return koreanFont != null ? koreanFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+    }
+
     void ShowInstructions()
     {
         if (instructionPanel != null)
@@ -304,7 +311,7 @@ public class GameAudio : MonoBehaviour
             return;
         }
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = GetKoreanFont();
         instructionPanel = new GameObject("How To Play Panel");
         instructionPanel.transform.SetParent(menuCanvas.transform, false);
 
@@ -376,9 +383,9 @@ public class GameAudio : MonoBehaviour
         for (int i = content.childCount - 1; i >= 0; i--)
             Destroy(content.GetChild(i).gameObject);
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        string heading = selectedInfoTab == 0 ? "GAME INFO" :
-                         selectedInfoTab == 1 ? "CONTROLS" : "ITEMS";
+        Font font = GetKoreanFont();
+        string heading = selectedInfoTab == 0 ? "게임 설명" :
+                         selectedInfoTab == 1 ? "조작 방법" : "아이템 소개";
         CreatePanelText(content, heading, font, 34,
             new Color(0.55f, 1f, 0.52f), new Vector2(0.5f, 0.88f),
             new Vector2(740f, 62f), TextAnchor.MiddleLeft,
@@ -386,29 +393,29 @@ public class GameAudio : MonoBehaviour
 
         if (selectedInfoTab == 0)
         {
-            CreatePanelText(content, "RUN, JUMP AND COLLECT!", font, 31, Color.white,
+            CreatePanelText(content, "김치런에 오신 것을 환영합니다!", font, 31, Color.white,
                 new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
                 new Vector2(34f, 0f));
             CreatePanelText(content,
-                "Kimchi Run is an endless running game.\n\nKeep moving, dodge incoming obstacles and collect Korean food items.\n\nYou have 5 lives. Every obstacle hit costs 1 life and drops one carried food item.\n\nCollect food, stay alert and see how far you can run!",
+                "김치런은 장애물을 피하며 음식을 모으는 러닝 게임입니다.\n\n앞에서 다가오는 장애물을 점프로 피하고 배추, 마늘, 고추를 모아 보세요.\n\n생명은 총 5개이며 장애물에 부딪히면 1개가 줄어듭니다.\n\n생명을 모두 잃지 않도록 조심하며 최대한 멀리 달려 보세요!",
                 font, 23, new Color(0.88f, 0.93f, 0.92f),
                 new Vector2(0.5f, 0.40f), new Vector2(740f, 300f), TextAnchor.UpperLeft,
                 new Vector2(34f, 0f));
         }
         else if (selectedInfoTab == 1)
         {
-            CreatePanelText(content, "ONE BUTTON. TWO JUMPS.", font, 31, Color.white,
+            CreatePanelText(content, "스페이스바 하나로 간단하게!", font, 31, Color.white,
                 new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
                 new Vector2(34f, 0f));
             CreatePanelText(content,
-                "SPACE  —  JUMP\n\nPress SPACE once to jump.\n\nPress SPACE again while in the air to perform a double jump.\n\nTime your jumps to avoid obstacles and keep your run going.",
+                "스페이스바를 누르면 점프합니다.\n\n공중에서 한 번 더 누르면 2단 점프를 할 수 있습니다.\n\n장애물의 높이와 간격을 살펴 타이밍에 맞춰 점프하세요.\n\n연속으로 점프해 위험한 장애물을 피해 보세요!",
                 font, 25, new Color(0.88f, 0.93f, 0.92f),
                 new Vector2(0.5f, 0.40f), new Vector2(740f, 300f), TextAnchor.UpperLeft,
                 new Vector2(34f, 0f));
         }
         else
         {
-            CreatePanelText(content, "COLLECT THEM ON YOUR RUN", font, 29, Color.white,
+            CreatePanelText(content, "달리는 동안 음식을 모아 보세요!", font, 29, Color.white,
                 new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
                 new Vector2(34f, 0f));
 
@@ -416,18 +423,18 @@ public class GameAudio : MonoBehaviour
             Sprite[] sprites = counter != null
                 ? new Sprite[] { counter.baechuSprite, counter.garlicSprite, counter.gochuSprite }
                 : new Sprite[3];
-            string[] names = { "BAECHU", "GARLIC", "GOCHU" };
+            string[] names = { "배추", "마늘", "고추" };
             string[] descriptions = {
-                "A classic cabbage. Collect it to increase your food count.",
-                "A punchy ingredient. Collect it to increase your food count.",
-                "A spicy pepper. Collect it to increase your food count."
+                "배추를 획득하면 음식 수가 증가합니다.",
+                "마늘을 획득하면 음식 수가 증가합니다.",
+                "고추를 획득하면 음식 수가 증가합니다."
             };
 
             for (int i = 0; i < 3; i++)
             {
                 GameObject row = CreatePanelImage(content, names[i] + " Item Row",
                     new Color(0.025f, 0.065f, 0.075f, 0.9f),
-                    new Vector2(0.5f, 0.54f - i * 0.19f), new Vector2(760f, 112f));
+                    new Vector2(0.5f, 0.60f - i * 0.22f), new Vector2(760f, 104f));
                 if (sprites[i] != null)
                 {
                     GameObject iconObject = new GameObject("Item Icon");
@@ -453,7 +460,7 @@ public class GameAudio : MonoBehaviour
             }
 
             CreatePanelText(content,
-                "GOLDEN BAECHU  —  Collect 3 of each food to unlock a 7-second power-up! Grow bigger and knock obstacles away.",
+                "황금 배추: 배추·마늘·고추를 각각 3개 모으면 7초 동안 커지며 장애물을 파괴합니다!",
                 font, 18, new Color(1f, 0.83f, 0.28f),
                 new Vector2(0.5f, 0.045f), new Vector2(760f, 54f),
                 TextAnchor.MiddleLeft, new Vector2(24f, 0f));
@@ -522,7 +529,8 @@ public class GameAudio : MonoBehaviour
         label.alignment = alignment;
         label.color = color;
         label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
+        label.verticalOverflow = VerticalWrapMode.Truncate;
+        label.lineSpacing = 1.15f;
         RectTransform rect = label.rectTransform;
         rect.anchorMin = anchor;
         rect.anchorMax = anchor;
