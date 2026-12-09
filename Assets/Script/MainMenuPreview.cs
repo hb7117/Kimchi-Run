@@ -222,7 +222,7 @@ public class MainMenuPreview : MonoBehaviour
         movingObjects.Add(new PreviewObject { transform = spawned.transform, speed = speed });
     }
 
-    public void EndPreview()
+    public void EndPreview(bool destroyPreviewPlayer = false)
     {
         foreach (PreviewObject item in movingObjects)
         {
@@ -255,6 +255,10 @@ public class MainMenuPreview : MonoBehaviour
             if (lifeSystem != null) lifeSystem.enabled = lifeSystemWasEnabled;
             if (foodCounter != null) foodCounter.enabled = foodCounterWasEnabled;
             player.enabled = playerScriptWasEnabled;
+
+            // The menu runner is only a visual preview. The Main scene owns its own Player.
+            if (destroyPreviewPlayer)
+                Destroy(player.gameObject);
         }
 
         RestoreGameplayHud();
