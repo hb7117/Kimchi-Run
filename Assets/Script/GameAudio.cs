@@ -282,7 +282,7 @@ public class GameAudio : MonoBehaviour
         rect.sizeDelta = new Vector2(430, 96);
         rect.anchoredPosition = Vector2.zero;
 
-        CreateMenuText(buttonObject.transform, label, font, 30,
+        CreateMenuText(buttonObject.transform, label, font, 38,
             Color.black, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
         button.onClick.AddListener(action);
     }
