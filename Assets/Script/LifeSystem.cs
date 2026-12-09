@@ -27,10 +27,13 @@ public class LifeSystem : MonoBehaviour
     private SpriteRenderer playerRenderer;
     private Coroutine pickupRoutine;
     private GameObject activeHealthPickup;
+    private Text playTimeText;
+    private float gameStartTime;
 
     void Awake()
     {
         currentLives = maxLives;
+        gameStartTime = Time.time;
         playerBody = GetComponent<Rigidbody2D>();
         playerCollider = GetComponent<Collider2D>();
         playerRenderer = GetComponent<SpriteRenderer>();
@@ -39,6 +42,22 @@ public class LifeSystem : MonoBehaviour
             CreateHeartUI();
             UpdateHearts();
         }
+    }
+
+    void Update()
+    {
+        if (playTimeText == null || isDead) return;
+
+        float elapsed = Mathf.Max(0f, Time.time - gameStartTime);
+        playTimeText.text = FormatPlayTime(elapsed);
+    }
+
+    string FormatPlayTime(float elapsed)
+    {
+        int totalSeconds = Mathf.FloorToInt(elapsed);
+        int minutes = totalSeconds / 60;
+        int seconds = totalSeconds % 60;
+        return minutes.ToString("00") + ":" + seconds.ToString("00");
     }
 
     public bool TakeDamage()
@@ -53,6 +72,7 @@ public class LifeSystem : MonoBehaviour
         if (currentLives == 0)
         {
             isDead = true;
+            if (playTimeText != null) playTimeText.text = FormatPlayTime(Time.time - gameStartTime);
             if (pickupRoutine != null) StopCoroutine(pickupRoutine);
             if (activeHealthPickup != null) Destroy(activeHealthPickup);
             ShowGameOver();
@@ -276,6 +296,28 @@ public class LifeSystem : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasObject.AddComponent<GraphicRaycaster>();
+
+        GameObject timerObject = new GameObject("Play Time");
+        timerObject.transform.SetParent(canvasObject.transform, false);
+        playTimeText = timerObject.AddComponent<Text>();
+        playTimeText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        playTimeText.fontSize = 38;
+        playTimeText.fontStyle = FontStyle.Bold;
+        playTimeText.alignment = TextAnchor.MiddleCenter;
+        playTimeText.color = Color.white;
+        playTimeText.text = "00:00";
+        RectTransform timerRect = playTimeText.rectTransform;
+        timerRect.anchorMin = new Vector2(0.5f, 1f);
+        timerRect.anchorMax = new Vector2(0.5f, 1f);
+        timerRect.pivot = new Vector2(0.5f, 1f);
+        timerRect.anchoredPosition = new Vector2(0f, -22f);
+        timerRect.sizeDelta = new Vector2(260f, 58f);
+        Outline timerOutline = timerObject.AddComponent<Outline>();
+        timerOutline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        timerOutline.effectDistance = new Vector2(2f, -2f);
+        Shadow timerShadow = timerObject.AddComponent<Shadow>();
+        timerShadow.effectColor = new Color(0f, 0f, 0f, 0.65f);
+        timerShadow.effectDistance = new Vector2(3f, -3f);
 
         heartImages = new Image[maxLives];
         for (int i = 0; i < maxLives; i++)
