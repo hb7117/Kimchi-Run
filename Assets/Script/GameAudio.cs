@@ -731,23 +731,27 @@ public class GameAudio : MonoBehaviour
     AudioClip CreateDamageClip()
     {
         const int sampleRate = 44100;
-        const float duration = 0.24f;
+        const float duration = 0.28f;
         int count = Mathf.CeilToInt(sampleRate * duration);
         float[] samples = new float[count];
 
+        // A sharp arcade-style damage sting: noisy impact followed by a descending electronic tone.
         for (int i = 0; i < count; i++)
         {
             float t = i / (float)sampleRate;
-            float normalized = t / duration;
-            float envelope = Mathf.Pow(1f - normalized, 3f);
-            float frequency = Mathf.Lerp(125f, 48f, normalized);
-            float thump = Mathf.Sin(2f * Mathf.PI * frequency * t);
-            float click = Mathf.Sin(2f * Mathf.PI * 720f * t) * Mathf.Exp(-t * 65f);
-            float grit = Mathf.Sin(2f * Mathf.PI * 1730f * t) * Mathf.Exp(-t * 90f);
-            samples[i] = (thump * 0.78f + click * 0.18f + grit * 0.04f) * envelope * 0.8f;
+            float progress = t / duration;
+            float transient = Mathf.Exp(-t * 75f);
+            float toneEnvelope = Mathf.Pow(1f - progress, 2.2f);
+            float frequency = Mathf.Lerp(520f, 145f, Mathf.Clamp01(progress));
+            float tone = Mathf.Sin(2f * Mathf.PI * frequency * t);
+            float lowerTone = Mathf.Sin(2f * Mathf.PI * frequency * 0.5f * t) * 0.35f;
+            float noise = (Mathf.PerlinNoise(i * 0.071f, 0.37f) * 2f - 1f) * transient;
+            float click = Mathf.Sin(2f * Mathf.PI * 1850f * t) * Mathf.Exp(-t * 115f);
+            samples[i] = (noise * 0.22f + click * 0.12f +
+                          (tone * 0.52f + lowerTone * 0.14f) * toneEnvelope) * 0.72f;
         }
 
-        AudioClip clip = AudioClip.Create("Damage Thump", count, 1, sampleRate, false);
+        AudioClip clip = AudioClip.Create("Damage - Arcade Impact Sting", count, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
     }
