@@ -174,7 +174,7 @@ public class LifeSystem : MonoBehaviour
         MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
         if (logoAsset != null && logoAsset.menuButtonSprite != null)
         {
-            buttonImage.sprite = logoAsset.menuButtonSprite;
+            buttonImage.sprite = GameAudio.CreateMenuButtonBackground(logoAsset.menuButtonSprite);
             buttonImage.preserveAspect = true;
         }
         buttonImage.color = new Color(1f, 0.32f, 0.27f, 1f);
@@ -196,6 +196,12 @@ public class LifeSystem : MonoBehaviour
         buttonRect.anchoredPosition = Vector2.zero;
         CreateText(buttonObject.transform, "RESTART", font, 38,
             new Vector2(0.5f, 0.5f), new Vector2(400, 82));
+        Text restartLabel = buttonObject.GetComponentInChildren<Text>();
+        if (restartLabel != null)
+        {
+            restartLabel.color = Color.black;
+            restartLabel.rectTransform.anchoredPosition = new Vector2(0f, 5f);
+        }
         AddRestartButtonSounds(button);
         button.onClick.AddListener(RestartGame);
     }
