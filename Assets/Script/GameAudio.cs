@@ -15,6 +15,8 @@ public class GameAudio : MonoBehaviour
     private AudioSource musicSource;
     private AudioSource sfxSource;
     private AudioClip damageClip;
+    private AudioClip buttonHoverClip;
+    private AudioClip buttonClickClip;
     private GameObject menuCanvas;
     private MainMenuPreview menuPreview;
     private GameObject instructionPanel;
@@ -60,6 +62,8 @@ public class GameAudio : MonoBehaviour
         sfxSource.volume = 1f;
 
         damageClip = CreateDamageClip();
+        buttonHoverClip = CreateUiTone(760f, 0.055f, 0.16f, "Button Hover");
+        buttonClickClip = CreateUiTone(520f, 0.085f, 0.28f, "Button Click");
         musicSource.clip = CreateBackgroundMusic();
         SceneManager.sceneLoaded += OnSceneLoaded;
         if (SceneManager.GetActiveScene().name == "MainMenu")
@@ -291,6 +295,7 @@ public class GameAudio : MonoBehaviour
 
         CreateMenuText(buttonObject.transform, label, font, sideButton ? 29 : 38,
             Color.black, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
+        AddButtonSounds(button);
         button.onClick.AddListener(action);
     }
 
@@ -507,8 +512,55 @@ public class GameAudio : MonoBehaviour
         CreatePanelText(obj.transform, label, font, fontSize, Color.white,
             new Vector2(0.5f, 0.5f), size - new Vector2(20f, 12f),
             TextAnchor.MiddleCenter);
+        AddButtonSounds(button);
         if (action != null) button.onClick.AddListener(action);
         return obj;
+    }
+
+    void AddButtonSounds(Button button)
+    {
+        if (button == null) return;
+
+        button.onClick.AddListener(PlayButtonClick);
+        EventTrigger trigger = button.gameObject.GetComponent<EventTrigger>();
+        if (trigger == null) trigger = button.gameObject.AddComponent<EventTrigger>();
+
+        EventTrigger.Entry hoverEntry = new EventTrigger.Entry();
+        hoverEntry.eventID = EventTriggerType.PointerEnter;
+        hoverEntry.callback.AddListener(_ => PlayButtonHover());
+        trigger.triggers.Add(hoverEntry);
+    }
+
+    void PlayButtonHover()
+    {
+        if (sfxSource != null && buttonHoverClip != null)
+            sfxSource.PlayOneShot(buttonHoverClip);
+    }
+
+    void PlayButtonClick()
+    {
+        if (sfxSource != null && buttonClickClip != null)
+            sfxSource.PlayOneShot(buttonClickClip);
+    }
+
+    AudioClip CreateUiTone(float frequency, float duration, float volume, string clipName)
+    {
+        const int sampleRate = 44100;
+        int count = Mathf.CeilToInt(sampleRate * duration);
+        float[] samples = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)sampleRate;
+            float envelope = Mathf.Pow(1f - t / duration, 2.2f);
+            float pitchDrop = clipName == "Button Click" ? 1f - (t / duration) * 0.12f : 1f;
+            float fundamental = Mathf.Sin(2f * Mathf.PI * frequency * pitchDrop * t);
+            float harmonic = Mathf.Sin(2f * Mathf.PI * frequency * 2f * pitchDrop * t) * 0.18f;
+            samples[i] = (fundamental + harmonic) * envelope * volume;
+        }
+
+        AudioClip clip = AudioClip.Create(clipName, count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     void CreatePanelText(Transform parent, string value, Font font, int size,
