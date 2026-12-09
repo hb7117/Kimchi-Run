@@ -176,6 +176,10 @@ public class LifeSystem : MonoBehaviour
         if (pauseCanvas != null) pauseCanvas.SetActive(false);
         Time.timeScale = 1f;
         GameAudio.SetGameplayPaused(false);
+
+        // Ignore held/click-through jump input briefly after resuming.
+        Player player = GetComponent<Player>();
+        if (player != null) player.BlockJumpFor(0.7f);
     }
 
     void ReturnToMainMenu()
