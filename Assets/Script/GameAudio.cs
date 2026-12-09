@@ -531,6 +531,16 @@ public class GameAudio : MonoBehaviour
         trigger.triggers.Add(hoverEntry);
     }
 
+    public static void PlayButtonHoverSfx()
+    {
+        if (instance != null) instance.PlayButtonHover();
+    }
+
+    public static void PlayButtonClickSfx()
+    {
+        if (instance != null) instance.PlayButtonClick();
+    }
+
     void PlayButtonHover()
     {
         if (sfxSource != null && buttonHoverClip != null)
