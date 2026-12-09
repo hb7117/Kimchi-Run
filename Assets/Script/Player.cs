@@ -25,12 +25,15 @@ public class Player : MonoBehaviour
     private Vector3 originalScale;
     private bool goldPowerActive;
     private Coroutine goldPowerRoutine;
+    private ParticleSystem goldAuraParticles;
+    private Coroutine cameraShakeRoutine;
 
     void Awake()
     {
         playerSpriteRenderer = GetComponent<SpriteRenderer>();
         originalScale = transform.localScale;
         GameAudio.EnsureCreated();
+        CreateGoldAura();
     }
 
     void Update()
@@ -137,6 +140,13 @@ public class Player : MonoBehaviour
     {
         goldPowerActive = true;
         GameAudio.PlayGoldGrow();
+        if (goldAuraParticles != null)
+        {
+            goldAuraParticles.Play(true);
+            ParticleSystem.EmissionModule auraEmission = goldAuraParticles.emission;
+            auraEmission.enabled = true;
+            goldAuraParticles.Emit(22);
+        }
 
         // Growth and shrink animations are included in the total 7-second power duration.
         const float transitionDuration = 0.6f;
@@ -171,6 +181,12 @@ public class Player : MonoBehaviour
 
         transform.localScale = originalScale;
         goldPowerActive = false;
+        if (goldAuraParticles != null)
+        {
+            ParticleSystem.EmissionModule auraEmission = goldAuraParticles.emission;
+            auraEmission.enabled = false;
+            goldAuraParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
         goldPowerRoutine = null;
     }
 
@@ -179,6 +195,7 @@ public class Player : MonoBehaviour
         if (obstacle == null) return;
 
         GameAudio.PlayObstacleSmash();
+        StartCameraShake();
 
         Collider2D obstacleCollider = obstacle.GetComponent<Collider2D>();
         if (obstacleCollider != null)
@@ -207,6 +224,100 @@ public class Player : MonoBehaviour
         obstacleBody.angularVelocity = Random.Range(-600f, 600f);
 
         Destroy(obstacle, 2f);
+    }
+
+    void CreateGoldAura()
+    {
+        GameObject auraObject = new GameObject("Golden Power Aura");
+        auraObject.transform.SetParent(transform, false);
+        auraObject.transform.localPosition = Vector3.zero;
+        auraObject.transform.localRotation = Quaternion.identity;
+
+        goldAuraParticles = auraObject.AddComponent<ParticleSystem>();
+        ParticleSystem.MainModule main = goldAuraParticles.main;
+        main.playOnAwake = false;
+        main.loop = true;
+        main.duration = 1f;
+        main.simulationSpace = ParticleSystemSimulationSpace.Local;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.72f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.65f, 2.1f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.19f);
+        main.startColor = new ParticleSystem.MinMaxGradient(
+            new Color(1f, 0.82f, 0.12f, 0.95f),
+            new Color(1f, 0.98f, 0.55f, 0.8f));
+        main.maxParticles = 180;
+
+        ParticleSystem.EmissionModule emission = goldAuraParticles.emission;
+        emission.rateOverTime = 30f;
+        emission.enabled = false;
+
+        ParticleSystem.ShapeModule shape = goldAuraParticles.shape;
+        shape.enabled = true;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.78f;
+        shape.arc = 360f;
+
+        ParticleSystem.ColorOverLifetimeModule color = goldAuraParticles.colorOverLifetime;
+        color.enabled = true;
+        Gradient gradient = new Gradient();
+        gradient.SetKeys(
+            new GradientColorKey[]
+            {
+                new GradientColorKey(new Color(1f, 0.95f, 0.35f), 0f),
+                new GradientColorKey(new Color(1f, 0.62f, 0.05f), 0.65f),
+                new GradientColorKey(Color.white, 1f)
+            },
+            new GradientAlphaKey[]
+            {
+                new GradientAlphaKey(0f, 0f),
+                new GradientAlphaKey(0.95f, 0.15f),
+                new GradientAlphaKey(0.7f, 0.65f),
+                new GradientAlphaKey(0f, 1f)
+            });
+        color.color = new ParticleSystem.MinMaxGradient(gradient);
+
+        ParticleSystem.SizeOverLifetimeModule size = goldAuraParticles.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f,
+            new AnimationCurve(new Keyframe(0f, 0.35f), new Keyframe(0.35f, 1f), new Keyframe(1f, 0f)));
+
+        ParticleSystemRenderer particleRenderer = auraObject.GetComponent<ParticleSystemRenderer>();
+        particleRenderer.sortingOrder = 9;
+    }
+
+    void StartCameraShake()
+    {
+        if (cameraShakeRoutine != null)
+            StopCoroutine(cameraShakeRoutine);
+        cameraShakeRoutine = StartCoroutine(CameraShakeRoutine());
+    }
+
+    IEnumerator CameraShakeRoutine()
+    {
+        Camera targetCamera = Camera.main;
+        if (targetCamera == null)
+        {
+            cameraShakeRoutine = null;
+            yield break;
+        }
+
+        Transform cameraTransform = targetCamera.transform;
+        Vector3 originalPosition = cameraTransform.localPosition;
+        const float duration = 0.16f;
+        const float strength = 0.13f;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float fade = 1f - Mathf.Clamp01(elapsed / duration);
+            Vector2 offset = Random.insideUnitCircle * strength * fade;
+            cameraTransform.localPosition = originalPosition + new Vector3(offset.x, offset.y, 0f);
+            yield return null;
+        }
+
+        cameraTransform.localPosition = originalPosition;
+        cameraShakeRoutine = null;
     }
 
     void CreateHitEffect(Vector2 position)
