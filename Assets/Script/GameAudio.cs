@@ -534,6 +534,9 @@ public class GameAudio : MonoBehaviour
         RectTransform rect = label.rectTransform;
         rect.anchorMin = anchor;
         rect.anchorMax = anchor;
+        rect.pivot = alignment == TextAnchor.MiddleLeft && anchor.x == 0f
+            ? new Vector2(0f, 0.5f)
+            : new Vector2(0.5f, 0.5f);
         rect.sizeDelta = dimensions;
         rect.anchoredPosition = offset ?? Vector2.zero;
     }
