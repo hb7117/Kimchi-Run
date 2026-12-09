@@ -45,6 +45,7 @@ public class Player : MonoBehaviour
 
     void Update()
     {
+        if (KimchiBossEvent.IsBattleActive) return;
         if (Time.unscaledTime < jumpInputBlockedUntil) return;
 
         // A mouse click used to press a UI button (such as RESUME) must not also jump.
