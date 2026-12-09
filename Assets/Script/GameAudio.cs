@@ -392,7 +392,8 @@ public class GameAudio : MonoBehaviour
         rect.sizeDelta = sideButton ? new Vector2(360, 86) : new Vector2(430, 96);
         rect.anchoredPosition = Vector2.zero;
 
-        CreateMenuText(buttonObject.transform, label, font, sideButton ? 29 : 38,
+        // Keep all three main-menu labels visually consistent regardless of button size.
+        CreateMenuText(buttonObject.transform, label, font, 32,
             Color.black, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
         AddButtonSounds(button);
         button.onClick.AddListener(action);
