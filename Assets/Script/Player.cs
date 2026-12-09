@@ -44,6 +44,7 @@ public class Player : MonoBehaviour
 
             PlayerRigidBody.AddForceY(JumpForce, ForceMode2D.Impulse);
             jumpCount++;
+            GameAudio.PlayJump();
             PlayerAnimator.SetInteger("State", 1);
         }
     }
