@@ -351,13 +351,13 @@ public class GameAudio : MonoBehaviour
 
         CreatePanelButton(window.transform, "01  GAME INFO",
             new Vector2(0.135f, 0.72f), new Vector2(260f, 92f), font, 25,
-            () => SetInstructionTab(0), "Info Tab");
+            () => SetInstructionTab(0), "01  GAME INFO Button");
         CreatePanelButton(window.transform, "02  CONTROLS",
             new Vector2(0.135f, 0.49f), new Vector2(260f, 92f), font, 25,
-            () => SetInstructionTab(1), "Controls Tab");
+            () => SetInstructionTab(1), "02  CONTROLS Button");
         CreatePanelButton(window.transform, "03  ITEMS",
             new Vector2(0.135f, 0.26f), new Vector2(260f, 92f), font, 25,
-            () => SetInstructionTab(2), "Items Tab");
+            () => SetInstructionTab(2), "03  ITEMS Button");
 
         SetInstructionTab(selectedInfoTab);
     }
