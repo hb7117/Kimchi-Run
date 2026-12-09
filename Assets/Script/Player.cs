@@ -116,6 +116,10 @@ public class Player : MonoBehaviour
             LifeSystem lifeSystem = GetComponent<LifeSystem>();
             if (lifeSystem != null && lifeSystem.TakeDamage())
             {
+                // Do not spawn a collision particle burst on the fatal hit.
+                if (lifeSystem.IsDead)
+                    return;
+
                 Vector2 impactPoint = other.ClosestPoint(transform.position);
                 Transform obstacleRoot = other.transform.root;
                 bool isDeliveryObstacle =
