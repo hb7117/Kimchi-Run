@@ -27,6 +27,12 @@ public class Player : MonoBehaviour
     private Coroutine goldPowerRoutine;
     private ParticleSystem goldAuraParticles;
     private Coroutine cameraShakeRoutine;
+    private float jumpInputBlockedUntil;
+
+    public void BlockJumpFor(float duration)
+    {
+        jumpInputBlockedUntil = Mathf.Max(jumpInputBlockedUntil, Time.unscaledTime + duration);
+    }
 
     void Awake()
     {
@@ -38,6 +44,8 @@ public class Player : MonoBehaviour
 
     void Update()
     {
+        if (Time.unscaledTime < jumpInputBlockedUntil) return;
+
         if ((Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) && jumpCount < MaxJumpCount)
         {
             PlayerRigidBody.linearVelocity = new Vector2(
