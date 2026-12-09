@@ -407,7 +407,7 @@ public class LifeSystem : MonoBehaviour
 
         if (menuButtonSource != null)
         {
-            menuButtonImage.sprite = GameAudio.CreateMenuButtonBackground(menuButtonSource);
+            menuButtonImage.sprite = GameAudio.CreateRedMenuButtonBackground(menuButtonSource);
             menuButtonImage.type = Image.Type.Simple;
             menuButtonImage.preserveAspect = true;
         }
@@ -418,8 +418,8 @@ public class LifeSystem : MonoBehaviour
         menuButton.transition = Selectable.Transition.ColorTint;
         ColorBlock menuColors = menuButton.colors;
         menuColors.normalColor = Color.white;
-        menuColors.highlightedColor = new Color(0.82f, 1f, 0.75f, 1f);
-        menuColors.pressedColor = new Color(0.48f, 0.7f, 0.43f, 1f);
+        menuColors.highlightedColor = new Color(1f, 0.68f, 0.62f, 1f);
+        menuColors.pressedColor = new Color(0.78f, 0.24f, 0.2f, 1f);
         menuColors.fadeDuration = 0.08f;
         menuButton.colors = menuColors;
 
@@ -429,7 +429,7 @@ public class LifeSystem : MonoBehaviour
         menuButtonRect.sizeDelta = new Vector2(430f, 96f);
         menuButtonRect.anchoredPosition = Vector2.zero;
 
-        GameObject menuLabelObject = CreateText(menuButtonObject.transform, "MAIN MENU", font, 34,
+        GameObject menuLabelObject = CreateText(menuButtonObject.transform, "MAIN MENU", font, 38,
             new Vector2(0.5f, 0.5f), new Vector2(410f, 82f));
         Text menuLabel = menuLabelObject.GetComponent<Text>();
         menuLabel.color = Color.black;
