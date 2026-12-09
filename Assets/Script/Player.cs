@@ -117,7 +117,12 @@ public class Player : MonoBehaviour
             if (lifeSystem != null && lifeSystem.TakeDamage())
             {
                 Vector2 impactPoint = other.ClosestPoint(transform.position);
-                bool isDeliveryObstacle = other.GetComponentInParent<DeliveryExhaust>() != null;
+                Transform obstacleRoot = other.transform.root;
+                bool isDeliveryObstacle =
+                    obstacleRoot.GetComponentInChildren<DeliveryExhaust>(true) != null ||
+                    other.GetComponentInParent<DeliveryExhaust>() != null ||
+                    obstacleRoot.name.ToLower().Contains("delivery") ||
+                    obstacleRoot.name.Contains("딜리버리");
                 CreateHitEffect(impactPoint, isDeliveryObstacle);
             }
             return;
@@ -467,6 +472,10 @@ public class Player : MonoBehaviour
         main.startSpeed = new ParticleSystem.MinMaxCurve(3.5f, 7f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+        if (isDeliveryObstacle)
+            main.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(0.25f, 1f, 0.82f, 1f),
+                new Color(0.78f, 1f, 0.96f, 1f));
         main.gravityModifier = 0.75f;
         main.maxParticles = 70;
         main.stopAction = ParticleSystemStopAction.Destroy;
@@ -516,6 +525,23 @@ public class Player : MonoBehaviour
 
         ParticleSystemRenderer particleRenderer = effectObject.GetComponent<ParticleSystemRenderer>();
         particleRenderer.sortingOrder = 30;
+
+        if (isDeliveryObstacle)
+        {
+            Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (particleShader == null) particleShader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (particleShader == null) particleShader = Shader.Find("Sprites/Default");
+            if (particleShader != null)
+            {
+                Material mintMaterial = new Material(particleShader);
+                mintMaterial.name = "Delivery Hit - Mint Particle Material";
+                if (mintMaterial.HasProperty("_BaseColor"))
+                    mintMaterial.SetColor("_BaseColor", Color.white);
+                if (mintMaterial.HasProperty("_Color"))
+                    mintMaterial.SetColor("_Color", Color.white);
+                particleRenderer.material = mintMaterial;
+            }
+        }
 
         effectObject.SetActive(true);
         particles.Play();
