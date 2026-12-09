@@ -256,9 +256,13 @@ public class MainMenuPreview : MonoBehaviour
             if (foodCounter != null) foodCounter.enabled = foodCounterWasEnabled;
             player.enabled = playerScriptWasEnabled;
 
-            // The menu runner is only a visual preview. The Main scene owns its own Player.
+            // The menu runner is only a visual preview. Hide it immediately,
+            // then destroy it before the gameplay scene is loaded.
             if (destroyPreviewPlayer)
+            {
+                player.gameObject.SetActive(false);
                 Destroy(player.gameObject);
+            }
         }
 
         RestoreGameplayHud();
