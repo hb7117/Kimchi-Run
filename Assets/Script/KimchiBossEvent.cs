@@ -1,0 +1,552 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Ten collected ingredients launch a short airborne survival battle against the Kimchi Monster.
+public class KimchiBossEvent : MonoBehaviour
+{
+    public static bool IsBattleActive { get; private set; }
+
+    [Header("Boss Battle")]
+    public int hitsToDefeat = 24;
+    public float gaugeDrainPerSecond = 13.5f;
+    public float gaugeGainPerHit = 2.2f;
+    public float playerRiseHeight = 1.8f;
+
+    private FoodCounter foodCounter;
+    private LifeSystem lifeSystem;
+    private Rigidbody2D playerBody;
+    private SpriteRenderer playerRenderer;
+    private Vector3 originalPlayerPosition;
+    private bool originalBodySimulation;
+    private int originalSortingOrder;
+    private int bossHitsRemaining;
+    private float survivalGauge;
+    private float floatTime;
+    private bool ending;
+    private GameObject skyObject;
+    private GameObject bossObject;
+    private SpriteRenderer bossRenderer;
+    private GameObject uiObject;
+    private Image gaugeFill;
+    private Text bossHealthText;
+    private Text bannerText;
+    private Sprite projectileSprite;
+    private Sprite bossSprite;
+    private Color bossBaseColor = Color.white;
+
+    public void BeginBossBattle(FoodCounter counter)
+    {
+        if (IsBattleActive || ending) return;
+
+        foodCounter = counter;
+        lifeSystem = GetComponent<LifeSystem>();
+        playerBody = GetComponent<Rigidbody2D>();
+        playerRenderer = GetComponent<SpriteRenderer>();
+        originalPlayerPosition = transform.position;
+        originalBodySimulation = playerBody != null && playerBody.simulated;
+        originalSortingOrder = playerRenderer != null ? playerRenderer.sortingOrder : 0;
+
+        IsBattleActive = true;
+        ending = false;
+        bossHitsRemaining = Mathf.Max(8, hitsToDefeat);
+        survivalGauge = 100f;
+        floatTime = 0f;
+
+        Mover.GameplaySuspended = true;
+        FoodSpawner.SetBossBattleActive(true);
+
+        if (playerBody != null)
+        {
+            playerBody.linearVelocity = Vector2.zero;
+            playerBody.angularVelocity = 0f;
+            playerBody.simulated = false;
+        }
+        if (playerRenderer != null)
+            playerRenderer.sortingOrder = 25;
+
+        CreateSkyBackdrop();
+        CreateBoss();
+        CreateBossUI();
+        GameAudio.PlayGoldGrow();
+        StartCoroutine(ShowIntro());
+    }
+
+    IEnumerator ShowIntro()
+    {
+        if (bannerText != null)
+            bannerText.text = "KIMCHI MONSTER!";
+        yield return new WaitForSeconds(0.9f);
+        if (bannerText != null && IsBattleActive)
+            bannerText.text = "SPACE / CLICK RAPIDLY TO THROW!";
+    }
+
+    void Update()
+    {
+        if (!IsBattleActive || ending) return;
+
+        floatTime += Time.deltaTime;
+        Vector3 targetPosition = originalPlayerPosition + Vector3.up * playerRiseHeight;
+        transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * 2.6f);
+
+        if (bossObject != null)
+        {
+            Vector3 p = bossObject.transform.position;
+            p.y += Mathf.Sin(floatTime * 2.3f) * 0.0025f;
+            bossObject.transform.position = p;
+        }
+
+        survivalGauge = Mathf.Max(0f, survivalGauge - gaugeDrainPerSecond * Time.deltaTime);
+        UpdateBossUI();
+
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
+            ThrowIngredient();
+
+        if (bossHitsRemaining <= 0)
+            StartCoroutine(WinSequence());
+        else if (survivalGauge <= 0f)
+            StartCoroutine(FailSequence());
+    }
+
+    void ThrowIngredient()
+    {
+        if (ending || bossObject == null) return;
+
+        bossHitsRemaining--;
+        survivalGauge = Mathf.Min(100f, survivalGauge + gaugeGainPerHit);
+        UpdateBossUI();
+        StartCoroutine(ProjectileRoutine());
+
+        if (bossRenderer != null)
+            StartCoroutine(BossHitFlash());
+
+        if (bossObject != null)
+            StartCoroutine(BossKnockback());
+    }
+
+    IEnumerator ProjectileRoutine()
+    {
+        GameObject projectile = new GameObject("Thrown Kimchi Ingredient");
+        SpriteRenderer renderer = projectile.AddComponent<SpriteRenderer>();
+        renderer.sprite = GetProjectileSprite();
+        renderer.sortingOrder = 40;
+        renderer.color = RandomIngredientColor();
+        Vector3 start = transform.position + new Vector3(0.45f, 0.25f, 0f);
+        Vector3 end = bossObject != null ? bossObject.transform.position : start + Vector3.right * 2f;
+        projectile.transform.position = start;
+        projectile.transform.localScale = Vector3.one * Random.Range(0.24f, 0.34f);
+
+        float elapsed = 0f;
+        const float duration = 0.24f;
+        while (elapsed < duration && projectile != null)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            projectile.transform.position = Vector3.Lerp(start, end, t) +
+                Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.55f;
+            projectile.transform.Rotate(0f, 0f, 540f * Time.deltaTime);
+            yield return null;
+        }
+
+        if (projectile != null)
+            Destroy(projectile);
+    }
+
+    IEnumerator BossHitFlash()
+    {
+        if (bossRenderer == null) yield break;
+        bossRenderer.color = new Color(1f, 0.72f, 0.62f, 1f);
+        yield return new WaitForSeconds(0.075f);
+        if (bossRenderer != null)
+            bossRenderer.color = bossBaseColor;
+    }
+
+    IEnumerator BossKnockback()
+    {
+        if (bossObject == null) yield break;
+        Transform target = bossObject.transform;
+        Vector3 original = target.position;
+        Vector3 pushed = original + Vector3.right * 0.22f;
+        float elapsed = 0f;
+        while (elapsed < 0.08f && bossObject != null)
+        {
+            elapsed += Time.deltaTime;
+            target.position = Vector3.Lerp(original, pushed, elapsed / 0.08f);
+            yield return null;
+        }
+        elapsed = 0f;
+        while (elapsed < 0.12f && bossObject != null)
+        {
+            elapsed += Time.deltaTime;
+            target.position = Vector3.Lerp(pushed, original, elapsed / 0.12f);
+            yield return null;
+        }
+    }
+
+    IEnumerator WinSequence()
+    {
+        if (ending) yield break;
+        ending = true;
+        if (bannerText != null) bannerText.text = "MONSTER DEFEATED!";
+        GameAudio.PlayObstacleSmash();
+        CreateDefeatBurst();
+        yield return new WaitForSeconds(1.15f);
+        FinishBattle();
+    }
+
+    IEnumerator FailSequence()
+    {
+        if (ending) yield break;
+        ending = true;
+        if (bannerText != null) bannerText.text = "THE MONSTER GOT YOU!";
+        yield return new WaitForSeconds(0.65f);
+        FinishBattle();
+        if (lifeSystem != null)
+            lifeSystem.ResolveBossFailure();
+    }
+
+    void FinishBattle()
+    {
+        IsBattleActive = false;
+        Mover.GameplaySuspended = false;
+        FoodSpawner.SetBossBattleActive(false);
+
+        if (playerBody != null)
+        {
+            playerBody.simulated = originalBodySimulation;
+            playerBody.linearVelocity = Vector2.zero;
+            playerBody.angularVelocity = 0f;
+        }
+        transform.position = originalPlayerPosition;
+        if (playerRenderer != null)
+            playerRenderer.sortingOrder = originalSortingOrder;
+
+        if (foodCounter != null)
+            foodCounter.ResetAfterBossBattle();
+
+        if (skyObject != null) Destroy(skyObject);
+        if (bossObject != null) Destroy(bossObject);
+        if (uiObject != null) Destroy(uiObject);
+        if (projectileSprite != null) Destroy(projectileSprite);
+        if (bossSprite != null) Destroy(bossSprite.texture);
+        skyObject = null;
+        bossObject = null;
+        uiObject = null;
+        projectileSprite = null;
+        bossSprite = null;
+        ending = false;
+    }
+
+    void CreateBossUI()
+    {
+        uiObject = new GameObject("Kimchi Boss Battle UI");
+        Canvas canvas = uiObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 170;
+        CanvasScaler scaler = uiObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        uiObject.AddComponent<GraphicRaycaster>();
+
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        bannerText = CreateUIText(canvas.transform, "KIMCHI MONSTER!", font, 46,
+            new Vector2(0.5f, 0.69f), new Vector2(900f, 72f));
+        bannerText.color = new Color(1f, 0.94f, 0.72f, 1f);
+        AddTextOutline(bannerText.gameObject);
+
+        Text gaugeTitle = CreateUIText(canvas.transform, "BOSS SURVIVAL", font, 23,
+            new Vector2(0.5f, 1f), new Vector2(360f, 30f));
+        gaugeTitle.rectTransform.anchoredPosition = new Vector2(0f, -84f);
+        AddTextOutline(gaugeTitle.gameObject);
+
+        GameObject trackObject = new GameObject("Boss Survival Gauge Background");
+        trackObject.transform.SetParent(canvas.transform, false);
+        Image track = trackObject.AddComponent<Image>();
+        track.color = new Color(0.035f, 0.045f, 0.055f, 0.88f);
+        RectTransform trackRect = track.rectTransform;
+        trackRect.anchorMin = new Vector2(0.5f, 1f);
+        trackRect.anchorMax = new Vector2(0.5f, 1f);
+        trackRect.pivot = new Vector2(0.5f, 1f);
+        trackRect.anchoredPosition = new Vector2(0f, -116f);
+        trackRect.sizeDelta = new Vector2(500f, 22f);
+
+        GameObject fillObject = new GameObject("Boss Survival Gauge Fill");
+        fillObject.transform.SetParent(trackObject.transform, false);
+        gaugeFill = fillObject.AddComponent<Image>();
+        gaugeFill.color = new Color(0.26f, 0.92f, 0.46f, 1f);
+        gaugeFill.type = Image.Type.Filled;
+        gaugeFill.fillMethod = Image.FillMethod.Horizontal;
+        gaugeFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        gaugeFill.fillAmount = 1f;
+        RectTransform fillRect = gaugeFill.rectTransform;
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = new Vector2(3f, 3f);
+        fillRect.offsetMax = new Vector2(-3f, -3f);
+
+        bossHealthText = CreateUIText(canvas.transform, "BOSS HP  24 / 24", font, 27,
+            new Vector2(0.5f, 0.5f), new Vector2(420f, 54f));
+        bossHealthText.rectTransform.anchoredPosition = new Vector2(0f, -220f);
+        AddTextOutline(bossHealthText.gameObject);
+
+        Text controls = CreateUIText(canvas.transform, "SPACE / LEFT CLICK  -  THROW INGREDIENTS", font, 22,
+            new Vector2(0.5f, 0f), new Vector2(900f, 48f));
+        controls.rectTransform.anchoredPosition = new Vector2(0f, 48f);
+        AddTextOutline(controls.gameObject);
+        UpdateBossUI();
+    }
+
+    Text CreateUIText(Transform parent, string value, Font font, int size,
+        Vector2 anchor, Vector2 dimensions)
+    {
+        GameObject textObject = new GameObject(value + " Text");
+        textObject.transform.SetParent(parent, false);
+        Text label = textObject.AddComponent<Text>();
+        label.font = font;
+        label.text = value;
+        label.fontSize = size;
+        label.fontStyle = FontStyle.Bold;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = Color.white;
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = dimensions;
+        rect.anchoredPosition = Vector2.zero;
+        return label;
+    }
+
+    void AddTextOutline(GameObject target)
+    {
+        Outline outline = target.AddComponent<Outline>();
+        outline.effectColor = new Color(0.08f, 0.025f, 0.025f, 0.95f);
+        outline.effectDistance = new Vector2(2f, -2f);
+    }
+
+    void UpdateBossUI()
+    {
+        if (gaugeFill != null)
+        {
+            gaugeFill.fillAmount = survivalGauge / 100f;
+            gaugeFill.color = survivalGauge > 55f
+                ? new Color(0.26f, 0.92f, 0.46f, 1f)
+                : survivalGauge > 25f
+                    ? new Color(1f, 0.72f, 0.16f, 1f)
+                    : new Color(1f, 0.19f, 0.16f, 1f);
+        }
+        if (bossHealthText != null)
+            bossHealthText.text = "BOSS HP  " + bossHitsRemaining + " / " + Mathf.Max(8, hitsToDefeat);
+    }
+
+    void CreateSkyBackdrop()
+    {
+        Camera camera = Camera.main;
+        if (camera == null) return;
+
+        Texture2D texture = new Texture2D(512, 256, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Bilinear;
+        Color[] pixels = new Color[512 * 256];
+        Color top = new Color(0.18f, 0.57f, 0.91f, 1f);
+        Color bottom = new Color(0.69f, 0.88f, 0.98f, 1f);
+        for (int y = 0; y < 256; y++)
+        {
+            Color row = Color.Lerp(bottom, top, y / 255f);
+            for (int x = 0; x < 512; x++)
+                pixels[y * 512 + x] = row;
+        }
+        texture.SetPixels(pixels);
+        DrawCloud(texture, 95, 190, 65, 17);
+        DrawCloud(texture, 285, 215, 82, 20);
+        DrawCloud(texture, 430, 165, 58, 15);
+        texture.Apply();
+
+        Sprite skySprite = Sprite.Create(texture, new Rect(0, 0, 512, 256), new Vector2(0.5f, 0.5f), 100f);
+        skyObject = new GameObject("Kimchi Boss Sky Background");
+        SpriteRenderer renderer = skyObject.AddComponent<SpriteRenderer>();
+        renderer.sprite = skySprite;
+        renderer.sortingOrder = 15;
+        float height = camera.orthographicSize * 2f;
+        float width = height * camera.aspect;
+        skyObject.transform.position = new Vector3(camera.transform.position.x, camera.transform.position.y, 5f);
+        skyObject.transform.localScale = new Vector3(width / 5.12f, height / 2.56f, 1f);
+    }
+
+    void DrawCloud(Texture2D texture, int centerX, int centerY, int radiusX, int radiusY)
+    {
+        Color cloud = new Color(0.96f, 0.99f, 1f, 1f);
+        DrawTextureEllipse(texture, centerX - radiusX / 2, centerY, radiusX, radiusY, cloud);
+        DrawTextureEllipse(texture, centerX, centerY + 7, radiusX, radiusY + 8, cloud);
+        DrawTextureEllipse(texture, centerX + radiusX / 2, centerY, radiusX, radiusY, cloud);
+    }
+
+    void DrawTextureEllipse(Texture2D texture, int cx, int cy, int rx, int ry, Color color)
+    {
+        for (int y = -ry; y <= ry; y++)
+        for (int x = -rx; x <= rx; x++)
+        {
+            if ((x * x) / (float)(rx * rx) + (y * y) / (float)(ry * ry) <= 1f)
+            {
+                int px = cx + x;
+                int py = cy + y;
+                if (px >= 0 && px < texture.width && py >= 0 && py < texture.height)
+                    texture.SetPixel(px, py, color);
+            }
+        }
+    }
+
+    void CreateBoss()
+    {
+        Camera camera = Camera.main;
+        Vector3 position = transform.position + Vector3.right * 4f + Vector3.up * 1.2f;
+        if (camera != null)
+            position = camera.ViewportToWorldPoint(new Vector3(0.77f, 0.54f, Mathf.Abs(camera.transform.position.z)));
+        position.z = 0f;
+
+        bossObject = new GameObject("KIMCHI MONSTER BOSS");
+        bossObject.transform.position = position;
+        bossObject.transform.localScale = Vector3.one * 3.45f;
+        bossRenderer = bossObject.AddComponent<SpriteRenderer>();
+        bossSprite = CreateKimchiMonsterSprite();
+        bossRenderer.sprite = bossSprite;
+        bossRenderer.sortingOrder = 32;
+        bossBaseColor = Color.white;
+    }
+
+    Sprite CreateKimchiMonsterSprite()
+    {
+        const int size = 256;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Bilinear;
+        Color clear = new Color(0f, 0f, 0f, 0f);
+        Color[] pixels = new Color[size * size];
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = clear;
+        texture.SetPixels(pixels);
+
+        Color outline = new Color(0.20f, 0.045f, 0.045f, 1f);
+        Color red = new Color(0.82f, 0.12f, 0.12f, 1f);
+        Color redLight = new Color(1f, 0.29f, 0.19f, 1f);
+        Color redDark = new Color(0.55f, 0.055f, 0.075f, 1f);
+        Color leaf = new Color(0.48f, 0.72f, 0.23f, 1f);
+        Color leafLight = new Color(0.78f, 0.88f, 0.38f, 1f);
+
+        DrawEllipse(texture, 128, 116, 108, 94, outline, 0f, 0);
+        DrawEllipse(texture, 128, 120, 101, 87, red, 0f, 0);
+        DrawEllipse(texture, 75, 112, 48, 42, redDark, -28f, 0);
+        DrawEllipse(texture, 91, 130, 49, 35, redLight, 22f, 0);
+        DrawEllipse(texture, 165, 112, 50, 43, redDark, 28f, 0);
+        DrawEllipse(texture, 161, 135, 49, 35, redLight, -20f, 0);
+        DrawEllipse(texture, 128, 80, 74, 35, redDark, 0f, 0);
+        DrawEllipse(texture, 128, 84, 64, 26, new Color(0.95f, 0.22f, 0.16f, 1f), 0f, 0);
+
+        // Cabbage ribs and leafy crown make the silhouette read as a kimchi monster.
+        DrawEllipse(texture, 128, 207, 53, 26, outline, -4f, 0);
+        DrawEllipse(texture, 128, 211, 46, 19, leaf, -4f, 0);
+        DrawEllipse(texture, 100, 190, 43, 17, leafLight, 30f, 0);
+        DrawEllipse(texture, 156, 190, 43, 17, leaf, -30f, 0);
+        DrawEllipse(texture, 67, 164, 39, 15, leaf, 55f, 0);
+        DrawEllipse(texture, 190, 164, 39, 15, leafLight, -55f, 0);
+        DrawEllipse(texture, 128, 174, 18, 57, new Color(0.98f, 0.72f, 0.34f, 1f), 0f, 0);
+
+        // Garlic cloves and red chili decorations embedded in the body.
+        DrawEllipse(texture, 43, 92, 22, 30, outline, -18f, 0);
+        DrawEllipse(texture, 43, 94, 16, 24, new Color(0.96f, 0.86f, 0.67f, 1f), -18f, 0);
+        DrawEllipse(texture, 211, 94, 22, 30, outline, 18f, 0);
+        DrawEllipse(texture, 211, 96, 16, 24, new Color(0.96f, 0.86f, 0.67f, 1f), 18f, 0);
+        DrawEllipse(texture, 53, 202, 12, 33, outline, -35f, 0);
+        DrawEllipse(texture, 53, 205, 7, 28, new Color(0.94f, 0.12f, 0.08f, 1f), -35f, 0);
+        DrawEllipse(texture, 203, 202, 12, 33, outline, 35f, 0);
+        DrawEllipse(texture, 203, 205, 7, 28, new Color(0.94f, 0.12f, 0.08f, 1f), 35f, 0);
+
+        // Angry eyes, eyebrows, and a wide shouting mouth.
+        DrawEllipse(texture, 91, 143, 29, 27, outline, -8f, 0);
+        DrawEllipse(texture, 91, 145, 23, 21, Color.white, -8f, 0);
+        DrawEllipse(texture, 98, 144, 10, 13, new Color(0.12f, 0.035f, 0.025f, 1f), 0f, 0);
+        DrawEllipse(texture, 165, 143, 29, 27, outline, 8f, 0);
+        DrawEllipse(texture, 165, 145, 23, 21, Color.white, 8f, 0);
+        DrawEllipse(texture, 158, 144, 10, 13, new Color(0.12f, 0.035f, 0.025f, 1f), 0f, 0);
+        DrawEllipse(texture, 92, 176, 34, 9, outline, 18f, 0);
+        DrawEllipse(texture, 164, 176, 34, 9, outline, -18f, 0);
+        DrawEllipse(texture, 128, 94, 39, 23, outline, 0f, 0);
+        DrawEllipse(texture, 128, 91, 29, 14, new Color(0.18f, 0.025f, 0.025f, 1f), 0f, 0);
+        DrawEllipse(texture, 128, 103, 23, 5, new Color(1f, 0.93f, 0.76f, 1f), 0f, 0);
+
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    void DrawEllipse(Texture2D texture, int cx, int cy, int rx, int ry,
+        Color color, float angleDegrees, int unused)
+    {
+        float angle = angleDegrees * Mathf.Deg2Rad;
+        float cos = Mathf.Cos(angle);
+        float sin = Mathf.Sin(angle);
+        int extent = Mathf.Max(rx, ry) + 2;
+        for (int y = -extent; y <= extent; y++)
+        for (int x = -extent; x <= extent; x++)
+        {
+            float rxp = x * cos + y * sin;
+            float ryp = -x * sin + y * cos;
+            float distance = (rxp * rxp) / (rx * rx) + (ryp * ryp) / (ry * ry);
+            if (distance <= 1f)
+            {
+                int px = cx + x;
+                int py = cy + y;
+                if (px >= 0 && px < texture.width && py >= 0 && py < texture.height)
+                    texture.SetPixel(px, py, color);
+            }
+        }
+    }
+
+    Sprite GetProjectileSprite()
+    {
+        if (projectileSprite != null) return projectileSprite;
+        Texture2D texture = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+        texture.filterMode = FilterMode.Bilinear;
+        Color[] pixels = new Color[32 * 32];
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(0f, 0f, 0f, 0f);
+        texture.SetPixels(pixels);
+        DrawTextureEllipse(texture, 16, 16, 13, 9, Color.white);
+        texture.Apply();
+        projectileSprite = Sprite.Create(texture, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 32f);
+        return projectileSprite;
+    }
+
+    Color RandomIngredientColor()
+    {
+        int choice = Random.Range(0, 3);
+        if (choice == 0) return new Color(0.68f, 0.9f, 0.32f, 1f);
+        if (choice == 1) return new Color(1f, 0.24f, 0.12f, 1f);
+        return new Color(1f, 0.9f, 0.68f, 1f);
+    }
+
+    void CreateDefeatBurst()
+    {
+        if (bossObject == null) return;
+        for (int i = 0; i < 18; i++)
+        {
+            GameObject piece = new GameObject("Kimchi Monster Defeat Piece");
+            SpriteRenderer renderer = piece.AddComponent<SpriteRenderer>();
+            renderer.sprite = GetProjectileSprite();
+            renderer.color = RandomIngredientColor();
+            renderer.sortingOrder = 42;
+            piece.transform.position = bossObject.transform.position;
+            piece.transform.localScale = Vector3.one * Random.Range(0.25f, 0.55f);
+            Vector2 direction = Random.insideUnitCircle.normalized;
+            StartCoroutine(DefeatPieceRoutine(piece, direction * Random.Range(2f, 5f)));
+        }
+    }
+
+    IEnumerator DefeatPieceRoutine(GameObject piece, Vector2 velocity)
+    {
+        float elapsed = 0f;
+        while (elapsed < 0.8f && piece != null)
+        {
+            elapsed += Time.deltaTime;
+            piece.transform.position += (Vector3)(velocity * Time.deltaTime);
+            piece.transform.Rotate(0f, 0f, 500f * Time.deltaTime);
+            piece.transform.localScale *= 0.985f;
+            yield return null;
+        }
+        if (piece != null) Destroy(piece);
+    }
+}
