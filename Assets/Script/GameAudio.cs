@@ -405,7 +405,7 @@ public class GameAudio : MonoBehaviour
         else if (selectedInfoTab == 1)
         {
             CreatePanelText(content, "스페이스바 하나로 간단하게!", font, 31, Color.white,
-                new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
+                new Vector2(0.5f, 0.78f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
                 new Vector2(34f, 0f));
             CreatePanelText(content,
                 "스페이스바를 누르면 점프합니다.\n\n공중에서 한 번 더 누르면 2단 점프를 할 수 있습니다.\n\n장애물의 높이와 간격을 살펴 타이밍에 맞춰 점프하세요.\n\n연속으로 점프해 위험한 장애물을 피해 보세요!",
