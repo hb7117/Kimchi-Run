@@ -126,7 +126,8 @@ public class GameAudio : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         menuCanvas.AddComponent<GraphicRaycaster>();
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         GameObject backdrop = new GameObject("Main Menu Backdrop");
         backdrop.transform.SetParent(menuCanvas.transform, false);
@@ -150,7 +151,7 @@ public class GameAudio : MonoBehaviour
         }
 
         Sprite menuButtonSprite = logoAsset != null ? logoAsset.menuButtonSprite : null;
-        CreateMenuButton(backdrop.transform, "START", font,
+        CreateMenuButton(backdrop.transform, "TAP TO START", font,
             new Vector2(0.5f, 0.405f), menuButtonSprite, false, StartGame);
         CreateMenuButton(backdrop.transform, "QUIT", font,
             new Vector2(0.5f, 0.315f), menuButtonSprite, true, QuitGame);
@@ -262,9 +263,7 @@ public class GameAudio : MonoBehaviour
         GameObject buttonObject = new GameObject(label + " Button");
         buttonObject.transform.SetParent(parent, false);
         Image image = buttonObject.AddComponent<Image>();
-        image.sprite = replaceOriginalText
-            ? CreateButtonSpriteWithoutOriginalText(buttonSprite)
-            : buttonSprite;
+        image.sprite = CreateButtonSpriteWithoutOriginalText(buttonSprite);
         image.preserveAspect = true;
         image.color = Color.white;
         Button button = buttonObject.AddComponent<Button>();
@@ -284,11 +283,8 @@ public class GameAudio : MonoBehaviour
         rect.sizeDelta = new Vector2(430, 96);
         rect.anchoredPosition = Vector2.zero;
 
-        if (replaceOriginalText)
-        {
-            CreateMenuText(buttonObject.transform, "QUIT", font, 28,
-                Color.black, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
-        }
+        CreateMenuText(buttonObject.transform, label, font, 30,
+            Color.black, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
         button.onClick.AddListener(action);
     }
 
