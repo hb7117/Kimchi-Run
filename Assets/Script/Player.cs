@@ -234,6 +234,9 @@ public class Player : MonoBehaviour
         auraObject.transform.localRotation = Quaternion.identity;
 
         goldAuraParticles = auraObject.AddComponent<ParticleSystem>();
+        // Newly added particle systems may begin playing before runtime settings are applied.
+        // Stop and clear first so changing duration is always safe.
+        goldAuraParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         ParticleSystem.MainModule main = goldAuraParticles.main;
         main.playOnAwake = false;
         main.loop = true;
