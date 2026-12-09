@@ -455,8 +455,26 @@ public class LifeSystem : MonoBehaviour
         AddRestartButtonSounds(menuButton);
         menuButton.onClick.AddListener(ReturnToMainMenu);
 
+        // Prevent the final gameplay click from activating a button under the centered cursor.
+        button.interactable = false;
+        menuButton.interactable = false;
+        StartCoroutine(EnableGameOverButtonsAfterInputRelease(button, menuButton));
+
         // Fade the game-over panel in while the game remains frozen.
         StartCoroutine(FadeInGameOver(panelFade, 0.85f));
+    }
+
+    IEnumerator EnableGameOverButtonsAfterInputRelease(Button restartButton, Button menuButton)
+    {
+        // Keep both buttons disabled briefly after game over.
+        yield return new WaitForSecondsRealtime(0.8f);
+
+        // Do not accept the click that was held when the player died.
+        while (Input.GetMouseButton(0))
+            yield return null;
+
+        if (restartButton != null) restartButton.interactable = true;
+        if (menuButton != null) menuButton.interactable = true;
     }
 
     IEnumerator FadeInGameOver(CanvasGroup group, float duration)
