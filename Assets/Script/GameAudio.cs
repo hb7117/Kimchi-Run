@@ -16,6 +16,7 @@ public class GameAudio : MonoBehaviour
     private AudioSource musicSource;
     private AudioSource sfxSource;
     private AudioClip damageClip;
+    private AudioClip jumpClip;
     private AudioClip gameplayMusicClip;
     private AudioClip buttonHoverClip;
     private AudioClip buttonClickClip;
@@ -39,6 +40,12 @@ public class GameAudio : MonoBehaviour
     {
         if (instance != null && instance.sfxSource != null && instance.damageClip != null)
             instance.sfxSource.PlayOneShot(instance.damageClip, instance.damageVolume);
+    }
+
+    public static void PlayJump()
+    {
+        if (instance != null && instance.sfxSource != null && instance.jumpClip != null)
+            instance.sfxSource.PlayOneShot(instance.jumpClip, 0.7f);
     }
 
     void Awake()
@@ -65,6 +72,7 @@ public class GameAudio : MonoBehaviour
         sfxSource.volume = 1f;
 
         damageClip = CreateDamageClip();
+        jumpClip = CreateJumpClip();
         buttonHoverClip = CreateUiTone(760f, 0.055f, 0.16f, "Button Hover");
         buttonClickClip = CreateButtonClickClip();
         musicSource.clip = CreateBackgroundMusic();
@@ -693,6 +701,31 @@ public class GameAudio : MonoBehaviour
     void QuitGame()
     {
         Application.Quit();
+    }
+
+    AudioClip CreateJumpClip()
+    {
+        const int sampleRate = 44100;
+        const float duration = 0.19f;
+        int count = Mathf.CeilToInt(sampleRate * duration);
+        float[] samples = new float[count];
+
+        // A quick, bright spring-like arcade jump with a rising pitch.
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)sampleRate;
+            float progress = t / duration;
+            float frequency = Mathf.Lerp(300f, 720f, Mathf.Clamp01(progress));
+            float envelope = Mathf.Pow(1f - progress, 2.4f);
+            float tone = Mathf.Sin(2f * Mathf.PI * frequency * t);
+            float overtone = Mathf.Sin(2f * Mathf.PI * frequency * 2f * t) * 0.2f;
+            float airy = Mathf.Sin(2f * Mathf.PI * 1450f * t) * Mathf.Exp(-t * 32f) * 0.08f;
+            samples[i] = (tone * 0.42f + overtone * 0.18f + airy) * envelope;
+        }
+
+        AudioClip clip = AudioClip.Create("Jump - Arcade Spring", count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     AudioClip CreateDamageClip()
