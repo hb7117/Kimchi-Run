@@ -191,7 +191,7 @@ public class GameAudio : MonoBehaviour
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = new Vector2(0f, 10f);
+        rect.anchoredPosition = new Vector2(0f, 5f);
     }
 
     Sprite CreateButtonSpriteWithoutOriginalText(Sprite source)
