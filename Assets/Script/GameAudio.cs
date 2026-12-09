@@ -186,9 +186,11 @@ public class GameAudio : MonoBehaviour
         label.alignment = TextAnchor.MiddleCenter;
         label.color = color;
         RectTransform rect = label.rectTransform;
-        rect.anchorMin = anchor;
-        rect.anchorMax = anchor;
-        rect.sizeDelta = dimensions;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = Vector2.zero;
     }
 
