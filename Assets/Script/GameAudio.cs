@@ -497,11 +497,11 @@ public class GameAudio : MonoBehaviour
 
         if (selectedInfoTab == 0)
         {
-            CreatePanelText(content, "김치런에 오신 것을 환영합니다!", font, 31, Color.white,
+            CreatePanelText(content, "배추 하나 먹으려다 인생을 건 질주가 시작됐다.", font, 31, Color.white,
                 new Vector2(0.5f, 0.74f), new Vector2(740f, 54f), TextAnchor.MiddleLeft,
                 new Vector2(34f, 0f));
             CreatePanelText(content,
-                "김치런은 장애물을 피하며 음식을 모으는 러닝 게임입니다.\n\n앞에서 다가오는 장애물을 점프로 피하고 배추, 마늘, 고추를 모아 보세요.\n\n생명은 총 5개이며 장애물에 부딪히면 1개가 줄어듭니다.\n\n생명을 모두 잃지 않도록 조심하며 최대한 멀리 달려 보세요!",
+                "정체불명의 장애물도 당신의 질주를 막을 순 없다.\n\n배추와 마늘, 고추를 모으고 황금 배추의 힘으로 장애물을 박살 내라!\n\n두 번의 점프로 위기를 넘기고, 체력이 바닥나기 전까지 최대한 멀리 달려라.\n\n김치는 모으고, 장애물은 부수고, 기록은 갱신하라!",
                 font, 23, new Color(0.88f, 0.93f, 0.92f),
                 new Vector2(0.5f, 0.34f), new Vector2(740f, 280f), TextAnchor.UpperLeft,
                 new Vector2(34f, 0f));
