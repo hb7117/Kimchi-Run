@@ -117,7 +117,8 @@ public class Player : MonoBehaviour
             if (lifeSystem != null && lifeSystem.TakeDamage())
             {
                 Vector2 impactPoint = other.ClosestPoint(transform.position);
-                CreateHitEffect(impactPoint);
+                bool isDeliveryObstacle = other.GetComponentInParent<DeliveryExhaust>() != null;
+                CreateHitEffect(impactPoint, isDeliveryObstacle);
             }
             return;
         }
@@ -450,7 +451,7 @@ public class Player : MonoBehaviour
         particles.Play();
     }
 
-    void CreateHitEffect(Vector2 position)
+    void CreateHitEffect(Vector2 position, bool isDeliveryObstacle)
     {
         GameObject effectObject = new GameObject("Obstacle Hit Effect");
         effectObject.SetActive(false);
@@ -491,9 +492,9 @@ public class Player : MonoBehaviour
             new GradientColorKey[]
             {
                 new GradientColorKey(Color.white, 0f),
-                new GradientColorKey(new Color(1f, 0.95f, 0.2f), 0.18f),
-                new GradientColorKey(new Color(1f, 0.42f, 0.04f), 0.62f),
-                new GradientColorKey(new Color(1f, 0.08f, 0.02f), 1f)
+                new GradientColorKey(isDeliveryObstacle ? new Color(0.72f, 1f, 0.94f) : new Color(1f, 0.95f, 0.2f), 0.18f),
+                new GradientColorKey(isDeliveryObstacle ? new Color(0.18f, 0.95f, 0.78f) : new Color(1f, 0.42f, 0.04f), 0.62f),
+                new GradientColorKey(isDeliveryObstacle ? new Color(0.02f, 0.68f, 0.58f) : new Color(1f, 0.08f, 0.02f), 1f)
             },
             new GradientAlphaKey[]
             {
