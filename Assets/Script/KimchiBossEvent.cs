@@ -18,6 +18,8 @@ public class KimchiBossEvent : MonoBehaviour
     private Rigidbody2D playerBody;
     private SpriteRenderer playerRenderer;
     private Vector3 originalPlayerPosition;
+    private Vector3 originalPlayerScale;
+    private Vector3 bossBattlePlayerPosition;
     private bool originalBodySimulation;
     private int originalSortingOrder;
     private int bossHitsRemaining;
@@ -54,6 +56,7 @@ public class KimchiBossEvent : MonoBehaviour
         playerBody = GetComponent<Rigidbody2D>();
         playerRenderer = GetComponent<SpriteRenderer>();
         originalPlayerPosition = transform.position;
+        originalPlayerScale = transform.localScale;
         originalBodySimulation = playerBody != null && playerBody.simulated;
         originalSortingOrder = playerRenderer != null ? playerRenderer.sortingOrder : 0;
 
@@ -77,6 +80,7 @@ public class KimchiBossEvent : MonoBehaviour
 
         CreateSkyBackdrop();
         CreateBoss();
+        PositionPlayerForBossBattle();
         CreateBossUI();
         GameAudio.PlayGoldGrow();
         StartCoroutine(ShowIntro());
@@ -96,7 +100,7 @@ public class KimchiBossEvent : MonoBehaviour
         if (!IsBattleActive || ending) return;
 
         floatTime += Time.deltaTime;
-        Vector3 targetPosition = originalPlayerPosition + Vector3.up * playerRiseHeight;
+        Vector3 targetPosition = bossBattlePlayerPosition + Vector3.up * playerRiseHeight;
         transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * 2.6f);
 
         if (bossObject != null)
@@ -228,6 +232,7 @@ public class KimchiBossEvent : MonoBehaviour
             playerBody.angularVelocity = 0f;
         }
         transform.position = originalPlayerPosition;
+        transform.localScale = originalPlayerScale;
         if (playerRenderer != null)
             playerRenderer.sortingOrder = originalSortingOrder;
 
@@ -263,6 +268,28 @@ public class KimchiBossEvent : MonoBehaviour
         bossSprite = null;
         bossSpriteIsRuntimeGenerated = false;
         ending = false;
+    }
+
+    void PositionPlayerForBossBattle()
+    {
+        Camera camera = Camera.main;
+        if (camera != null)
+        {
+            // Keep the player on the left side, opposite the boss on the right.
+            Vector3 leftPosition = camera.ViewportToWorldPoint(
+                new Vector3(0.23f, 0.54f, Mathf.Abs(camera.transform.position.z)));
+            leftPosition.z = originalPlayerPosition.z;
+            bossBattlePlayerPosition = leftPosition;
+        }
+        else
+        {
+            bossBattlePlayerPosition = originalPlayerPosition + Vector3.left * 2f;
+        }
+
+        transform.position = bossBattlePlayerPosition;
+
+        // The player is shown at half of their normal size only during the boss encounter.
+        transform.localScale = originalPlayerScale * 0.5f;
     }
 
     void CreateBossUI()
