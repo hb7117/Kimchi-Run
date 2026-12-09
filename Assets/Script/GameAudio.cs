@@ -601,7 +601,7 @@ public class GameAudio : MonoBehaviour
     AudioClip CreateButtonClickClip()
     {
         const int sampleRate = 44100;
-        const float duration = 0.105f;
+        const float duration = 0.14f;
         int count = Mathf.CeilToInt(sampleRate * duration);
         float[] samples = new float[count];
 
@@ -610,22 +610,22 @@ public class GameAudio : MonoBehaviour
             float t = i / (float)sampleRate;
             float normalized = t / duration;
 
-            // A short, soft mechanical tick followed by a warm pop.
-            float bodyEnvelope = Mathf.Pow(1f - normalized, 3.2f);
-            float bodyFrequency = Mathf.Lerp(420f, 185f, normalized);
-            float body = Mathf.Sin(2f * Mathf.PI * bodyFrequency * t) * bodyEnvelope * 0.42f;
+            // A bright two-part arcade confirmation blip.
+            float firstPulse = Mathf.Exp(-t * 42f);
+            float secondTime = Mathf.Max(0f, t - 0.045f);
+            float secondPulse = t >= 0.045f ? Mathf.Exp(-secondTime * 58f) : 0f;
 
-            float tickEnvelope = Mathf.Exp(-t * 190f);
-            float tick = (Mathf.Sin(2f * Mathf.PI * 1450f * t) * 0.55f +
-                          Mathf.Sin(2f * Mathf.PI * 2350f * t) * 0.2f) * tickEnvelope;
+            float risingFrequency = Mathf.Lerp(620f, 980f, normalized);
+            float firstTone = Mathf.Sin(2f * Mathf.PI * risingFrequency * t) * firstPulse;
+            float secondTone = Mathf.Sin(2f * Mathf.PI * 1120f * secondTime) * secondPulse * 0.62f;
+            float sparkle = Mathf.Sin(2f * Mathf.PI * 1860f * t) *
+                            Mathf.Exp(-t * 95f) * 0.12f;
 
-            float noise = (Mathf.PerlinNoise(t * 18000f, 0.37f) * 2f - 1f) *
-                          Mathf.Exp(-t * 260f) * 0.12f;
-
-            samples[i] = (body + tick + noise) * 0.58f;
+            samples[i] = (firstTone * 0.42f + secondTone * 0.32f + sparkle) *
+                         Mathf.Clamp01(1f - normalized * 0.35f);
         }
 
-        AudioClip clip = AudioClip.Create("Button Click - Soft Pop", count, 1, sampleRate, false);
+        AudioClip clip = AudioClip.Create("Button Click - Arcade Double Blip", count, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
     }
