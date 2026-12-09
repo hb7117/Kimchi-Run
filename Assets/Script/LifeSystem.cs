@@ -211,27 +211,7 @@ public class LifeSystem : MonoBehaviour
 
         if (currentLives == 0)
         {
-            isDead = true;
-            if (playTimeText != null) playTimeText.text = FormatPlayTime(Time.time - gameStartTime);
-            if (pickupRoutine != null) StopCoroutine(pickupRoutine);
-            if (activeHealthPickup != null) Destroy(activeHealthPickup);
-
-            // Final hit: stop gameplay and show game over immediately without a hit particle effect.
-            isPaused = true;
-            Time.timeScale = 0f;
-            GameAudio.SetGameplayPaused(true);
-            GameAudio.PlayGameOver();
-
-            Player player = GetComponent<Player>();
-            if (player != null) player.enabled = false;
-            if (playerBody != null)
-            {
-                playerBody.linearVelocity = Vector2.zero;
-                playerBody.angularVelocity = 0f;
-                playerBody.simulated = false;
-            }
-
-            ShowGameOver();
+            EndGame();
         }
         else if (pickupRoutine == null)
         {
@@ -239,6 +219,52 @@ public class LifeSystem : MonoBehaviour
         }
 
         return true;
+    }
+
+    public int CurrentLives => currentLives;
+
+    // A failed boss encounter costs two lives; two or fewer remaining lives means instant defeat.
+    public void ResolveBossFailure()
+    {
+        if (isDead) return;
+
+        if (currentLives <= 2)
+        {
+            EndGame();
+            return;
+        }
+
+        currentLives = Mathf.Max(0, currentLives - 2);
+        UpdateHearts();
+        GameAudio.PlayDamage();
+
+        if (currentLives <= 0)
+            EndGame();
+    }
+
+    void EndGame()
+    {
+        if (isDead) return;
+        isDead = true;
+        if (playTimeText != null) playTimeText.text = FormatPlayTime(Time.time - gameStartTime);
+        if (pickupRoutine != null) StopCoroutine(pickupRoutine);
+        if (activeHealthPickup != null) Destroy(activeHealthPickup);
+
+        isPaused = true;
+        Time.timeScale = 0f;
+        GameAudio.SetGameplayPaused(true);
+        GameAudio.PlayGameOver();
+
+        Player player = GetComponent<Player>();
+        if (player != null) player.enabled = false;
+        if (playerBody != null)
+        {
+            playerBody.linearVelocity = Vector2.zero;
+            playerBody.angularVelocity = 0f;
+            playerBody.simulated = false;
+        }
+
+        ShowGameOver();
     }
 
     IEnumerator HealthPickupRoutine()
