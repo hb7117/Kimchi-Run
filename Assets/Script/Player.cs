@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class Player : MonoBehaviour
 {
@@ -45,6 +46,11 @@ public class Player : MonoBehaviour
     void Update()
     {
         if (Time.unscaledTime < jumpInputBlockedUntil) return;
+
+        // A mouse click used to press a UI button (such as RESUME) must not also jump.
+        if (Input.GetMouseButtonDown(0) && EventSystem.current != null &&
+            EventSystem.current.IsPointerOverGameObject())
+            return;
 
         if ((Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) && jumpCount < MaxJumpCount)
         {
