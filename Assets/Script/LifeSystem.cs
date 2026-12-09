@@ -22,6 +22,7 @@ public class LifeSystem : MonoBehaviour
     private float nextDamageTime;
     private Image[] heartImages;
     private bool isDead;
+    public bool IsDead => isDead;
     private Rigidbody2D playerBody;
     private Collider2D playerCollider;
     private SpriteRenderer playerRenderer;
@@ -215,7 +216,12 @@ public class LifeSystem : MonoBehaviour
             if (pickupRoutine != null) StopCoroutine(pickupRoutine);
             if (activeHealthPickup != null) Destroy(activeHealthPickup);
 
-            // Stop player control and physics immediately, but let the collision particles finish first.
+            // Final hit: stop gameplay and show game over immediately without a hit particle effect.
+            isPaused = true;
+            Time.timeScale = 0f;
+            GameAudio.SetGameplayPaused(true);
+            GameAudio.PlayGameOver();
+
             Player player = GetComponent<Player>();
             if (player != null) player.enabled = false;
             if (playerBody != null)
@@ -225,9 +231,7 @@ public class LifeSystem : MonoBehaviour
                 playerBody.simulated = false;
             }
 
-            // Player.HandleTrigger creates the hit effect immediately after TakeDamage returns.
-            // Delay the global pause so the final-hit particles can visibly play.
-            StartCoroutine(FinishGameOverAfterHitEffect());
+            ShowGameOver();
         }
         else if (pickupRoutine == null)
         {
@@ -235,19 +239,6 @@ public class LifeSystem : MonoBehaviour
         }
 
         return true;
-    }
-
-    IEnumerator FinishGameOverAfterHitEffect()
-    {
-        // Keep real time running long enough for the final collision burst to be visible.
-        yield return new WaitForSecondsRealtime(0.55f);
-
-        isPaused = true;
-        Time.timeScale = 0f;
-        GameAudio.SetGameplayPaused(true);
-        // Dedicated audio channel keeps the game-over sound audible while gameplay SFX are paused.
-        GameAudio.PlayGameOver();
-        ShowGameOver();
     }
 
     IEnumerator HealthPickupRoutine()
