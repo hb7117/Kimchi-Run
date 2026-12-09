@@ -16,6 +16,7 @@ public class GameAudio : MonoBehaviour
     private AudioSource musicSource;
     private AudioSource sfxSource;
     private AudioClip damageClip;
+    private AudioClip gameplayMusicClip;
     private AudioClip buttonHoverClip;
     private AudioClip buttonClickClip;
     private GameObject menuCanvas;
@@ -67,6 +68,7 @@ public class GameAudio : MonoBehaviour
         buttonHoverClip = CreateUiTone(760f, 0.055f, 0.16f, "Button Hover");
         buttonClickClip = CreateButtonClickClip();
         musicSource.clip = CreateBackgroundMusic();
+        gameplayMusicClip = CreateGameplayMusic();
         SceneManager.sceneLoaded += OnSceneLoaded;
         if (SceneManager.GetActiveScene().name == "MainMenu")
             ShowMainMenu();
@@ -92,6 +94,12 @@ public class GameAudio : MonoBehaviour
         IsMainMenuActive = false;
         Time.timeScale = 1f;
         musicSource.Stop();
+        if (scene.name == "Main")
+        {
+            musicSource.clip = gameplayMusicClip;
+            musicSource.volume = musicVolume * 0.85f;
+            musicSource.Play();
+        }
         if (menuPreview != null)
         {
             menuPreview.EndPreview();
@@ -756,6 +764,68 @@ public class GameAudio : MonoBehaviour
         }
 
         AudioClip clip = AudioClip.Create("Kimchi Run Arcade BGM", count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    AudioClip CreateGameplayMusic()
+    {
+        const int sampleRate = 44100;
+        const float bpm = 138f;
+        const float beatDuration = 60f / bpm;
+        const int beats = 32;
+        int count = Mathf.CeilToInt(sampleRate * beatDuration * beats);
+        float[] samples = new float[count];
+
+        // Faster, energetic arcade loop for the running stage.
+        int[] melody = {
+            76, 79, 83, 79, 76, 79, 86, 83,
+            74, 78, 81, 78, 74, 78, 85, 81,
+            72, 76, 79, 84, 83, 79, 76, 79,
+            74, 77, 81, 86, 84, 81, 77, 74
+        };
+        int[] bass = {
+            48, 48, 55, 55, 48, 48, 55, 55,
+            46, 46, 53, 53, 46, 46, 53, 53,
+            43, 43, 50, 50, 43, 43, 50, 50,
+            45, 45, 52, 52, 45, 45, 52, 52
+        };
+
+        for (int i = 0; i < count; i++)
+        {
+            float time = i / (float)sampleRate;
+            float beatPosition = time / beatDuration;
+            int beatIndex = Mathf.Min(beats - 1, Mathf.FloorToInt(beatPosition));
+            float beatPhase = beatPosition - beatIndex;
+
+            float melodyFrequency = MidiToFrequency(melody[beatIndex]);
+            float bassFrequency = MidiToFrequency(bass[beatIndex]);
+            float attack = Mathf.Clamp01(beatPhase / 0.018f);
+            float release = Mathf.Clamp01((1f - beatPhase) / 0.1f);
+            float envelope = Mathf.Min(attack, release);
+
+            float lead = Mathf.Sin(2f * Mathf.PI * melodyFrequency * time);
+            lead += 0.28f * Mathf.Sin(2f * Mathf.PI * melodyFrequency * 2f * time);
+            float low = Mathf.Sin(2f * Mathf.PI * bassFrequency * time);
+
+            float kickPhase = Mathf.Repeat(beatPhase, 1f);
+            float kickFrequency = Mathf.Lerp(95f, 42f, kickPhase);
+            float kick = Mathf.Sin(2f * Mathf.PI * kickFrequency * time) *
+                         Mathf.Exp(-kickPhase * 12f);
+            float offbeat = Mathf.Sin(2f * Mathf.PI * 160f * time) *
+                            Mathf.Pow(Mathf.Clamp01(1f - Mathf.Abs(beatPhase - 0.5f) * 2f), 4f);
+
+            float fadeIn = Mathf.Clamp01(time / 0.06f);
+            float fadeOut = Mathf.Clamp01((count / (float)sampleRate - time) / 0.06f);
+            float loopFade = Mathf.Min(fadeIn, fadeOut);
+
+            samples[i] = (lead * envelope * 0.16f +
+                          low * 0.11f +
+                          kick * 0.07f +
+                          offbeat * 0.025f) * loopFade;
+        }
+
+        AudioClip clip = AudioClip.Create("Kimchi Run Gameplay BGM", count, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
     }
