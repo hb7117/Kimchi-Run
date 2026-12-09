@@ -17,6 +17,8 @@ public class GameAudio : MonoBehaviour
     private AudioClip damageClip;
     private GameObject menuCanvas;
     private MainMenuPreview menuPreview;
+    private GameObject instructionPanel;
+    private int selectedInfoTab;
 
     public static bool IsMainMenuActive { get; private set; }
 
@@ -152,8 +154,10 @@ public class GameAudio : MonoBehaviour
         Sprite menuButtonSprite = logoAsset != null ? logoAsset.menuButtonSprite : null;
         CreateMenuButton(backdrop.transform, "TAP TO START", font,
             new Vector2(0.5f, 0.405f), menuButtonSprite, false, StartGame);
+        CreateMenuButton(backdrop.transform, "HOW TO PLAY", font,
+            new Vector2(0.39f, 0.315f), menuButtonSprite, true, ShowInstructions);
         CreateMenuButton(backdrop.transform, "QUIT", font,
-            new Vector2(0.5f, 0.315f), menuButtonSprite, true, QuitGame);
+            new Vector2(0.61f, 0.315f), menuButtonSprite, true, QuitGame);
     }
 
 
@@ -281,12 +285,249 @@ public class GameAudio : MonoBehaviour
         RectTransform rect = button.GetComponent<RectTransform>();
         rect.anchorMin = anchor;
         rect.anchorMax = anchor;
-        rect.sizeDelta = new Vector2(430, 96);
+        bool sideButton = label == "QUIT" || label == "HOW TO PLAY";
+        rect.sizeDelta = sideButton ? new Vector2(360, 86) : new Vector2(430, 96);
         rect.anchoredPosition = Vector2.zero;
 
-        CreateMenuText(buttonObject.transform, label, font, 38,
+        CreateMenuText(buttonObject.transform, label, font, sideButton ? 29 : 38,
             Color.black, new Vector2(0.5f, 0.5f), new Vector2(400, 82));
         button.onClick.AddListener(action);
+    }
+
+
+    void ShowInstructions()
+    {
+        if (instructionPanel != null)
+        {
+            instructionPanel.SetActive(true);
+            SetInstructionTab(selectedInfoTab);
+            return;
+        }
+
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        instructionPanel = new GameObject("How To Play Panel");
+        instructionPanel.transform.SetParent(menuCanvas.transform, false);
+
+        Image dim = instructionPanel.AddComponent<Image>();
+        dim.color = new Color(0.008f, 0.018f, 0.035f, 0.88f);
+        RectTransform dimRect = dim.rectTransform;
+        dimRect.anchorMin = Vector2.zero;
+        dimRect.anchorMax = Vector2.one;
+        dimRect.offsetMin = Vector2.zero;
+        dimRect.offsetMax = Vector2.zero;
+
+        GameObject window = CreatePanelImage(instructionPanel.transform, "Instruction Window",
+            new Color(0.035f, 0.075f, 0.095f, 0.98f),
+            new Vector2(0.5f, 0.5f), new Vector2(1320f, 740f));
+        Image windowImage = window.GetComponent<Image>();
+        windowImage.raycastTarget = true;
+
+        CreatePanelText(window.transform, "HOW TO PLAY", font, 48,
+            new Color(0.48f, 1f, 0.48f), new Vector2(0.5f, 0.91f),
+            new Vector2(700f, 76f), TextAnchor.MiddleCenter);
+
+        CreatePanelText(window.transform, "KIMCHI RUN  /  PLAYER GUIDE", font, 19,
+            new Color(0.68f, 0.82f, 0.82f), new Vector2(0.5f, 0.845f),
+            new Vector2(700f, 38f), TextAnchor.MiddleCenter);
+
+        GameObject close = CreatePanelButton(window.transform, "X",
+            new Vector2(0.94f, 0.92f), new Vector2(64f, 58f), font, 27);
+        close.GetComponent<Button>().onClick.AddListener(() =>
+        {
+            if (instructionPanel != null) instructionPanel.SetActive(false);
+        });
+
+        GameObject divider = CreatePanelImage(window.transform, "Vertical Divider",
+            new Color(0.25f, 0.55f, 0.45f, 0.8f),
+            new Vector2(0.285f, 0.46f), new Vector2(2f, 540f));
+
+        CreatePanelImage(window.transform, "Tab Rail",
+            new Color(0.018f, 0.04f, 0.055f, 0.95f),
+            new Vector2(0.135f, 0.46f), new Vector2(300f, 540f));
+
+        CreatePanelImage(window.transform, "Content Backdrop",
+            new Color(0.055f, 0.105f, 0.12f, 0.94f),
+            new Vector2(0.63f, 0.46f), new Vector2(850f, 540f));
+
+        CreatePanelButton(window.transform, "01  GAME INFO",
+            new Vector2(0.135f, 0.72f), new Vector2(260f, 92f), font, 25,
+            () => SetInstructionTab(0), "Info Tab");
+        CreatePanelButton(window.transform, "02  CONTROLS",
+            new Vector2(0.135f, 0.49f), new Vector2(260f, 92f), font, 25,
+            () => SetInstructionTab(1), "Controls Tab");
+        CreatePanelButton(window.transform, "03  ITEMS",
+            new Vector2(0.135f, 0.26f), new Vector2(260f, 92f), font, 25,
+            () => SetInstructionTab(2), "Items Tab");
+
+        SetInstructionTab(selectedInfoTab);
+    }
+
+    void SetInstructionTab(int tab)
+    {
+        selectedInfoTab = Mathf.Clamp(tab, 0, 2);
+        if (instructionPanel == null) return;
+
+        Transform window = instructionPanel.transform.Find("Instruction Window");
+        if (window == null) return;
+
+        Transform content = window.Find("Content Backdrop");
+        if (content == null) return;
+
+        for (int i = content.childCount - 1; i >= 0; i--)
+            Destroy(content.GetChild(i).gameObject);
+
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        string heading = selectedInfoTab == 0 ? "GAME INFO" :
+                         selectedInfoTab == 1 ? "CONTROLS" : "ITEMS";
+        CreatePanelText(content, heading, font, 34,
+            new Color(0.55f, 1f, 0.52f), new Vector2(0.5f, 0.88f),
+            new Vector2(740f, 62f), TextAnchor.MiddleLeft,
+            new Vector2(34f, 0f));
+
+        if (selectedInfoTab == 0)
+        {
+            CreatePanelText(content, "RUN, JUMP AND COLLECT!", font, 31, Color.white,
+                new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
+                new Vector2(34f, 0f));
+            CreatePanelText(content,
+                "Kimchi Run is an endless running game.\n\nKeep moving, dodge incoming obstacles and collect Korean food items.\n\nYou have 5 lives. Every obstacle hit costs 1 life and drops one carried food item.\n\nCollect food, stay alert and see how far you can run!",
+                font, 23, new Color(0.88f, 0.93f, 0.92f),
+                new Vector2(0.5f, 0.40f), new Vector2(740f, 300f), TextAnchor.UpperLeft,
+                new Vector2(34f, 0f));
+        }
+        else if (selectedInfoTab == 1)
+        {
+            CreatePanelText(content, "ONE BUTTON. TWO JUMPS.", font, 31, Color.white,
+                new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
+                new Vector2(34f, 0f));
+            CreatePanelText(content,
+                "SPACE  —  JUMP\n\nPress SPACE once to jump.\n\nPress SPACE again while in the air to perform a double jump.\n\nTime your jumps to avoid obstacles and keep your run going.",
+                font, 25, new Color(0.88f, 0.93f, 0.92f),
+                new Vector2(0.5f, 0.40f), new Vector2(740f, 300f), TextAnchor.UpperLeft,
+                new Vector2(34f, 0f));
+        }
+        else
+        {
+            CreatePanelText(content, "COLLECT THEM ON YOUR RUN", font, 29, Color.white,
+                new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
+                new Vector2(34f, 0f));
+
+            FoodCounter counter = FindFirstObjectByType<FoodCounter>();
+            Sprite[] sprites = counter != null
+                ? new Sprite[] { counter.baechuSprite, counter.garlicSprite, counter.gochuSprite }
+                : new Sprite[3];
+            string[] names = { "BAECHU", "GARLIC", "GOCHU" };
+            string[] descriptions = {
+                "A classic cabbage. Collect it to increase your food count.",
+                "A punchy ingredient. Collect it to increase your food count.",
+                "A spicy pepper. Collect it to increase your food count."
+            };
+
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject row = CreatePanelImage(content, names[i] + " Item Row",
+                    new Color(0.025f, 0.065f, 0.075f, 0.9f),
+                    new Vector2(0.5f, 0.54f - i * 0.19f), new Vector2(760f, 112f));
+                if (sprites[i] != null)
+                {
+                    GameObject iconObject = new GameObject("Item Icon");
+                    iconObject.transform.SetParent(row.transform, false);
+                    Image icon = iconObject.AddComponent<Image>();
+                    icon.sprite = sprites[i];
+                    icon.preserveAspect = true;
+                    RectTransform iconRect = icon.rectTransform;
+                    iconRect.anchorMin = new Vector2(0f, 0.5f);
+                    iconRect.anchorMax = new Vector2(0f, 0.5f);
+                    iconRect.pivot = new Vector2(0f, 0.5f);
+                    iconRect.anchoredPosition = new Vector2(18f, 0f);
+                    iconRect.sizeDelta = new Vector2(76f, 76f);
+                }
+                CreatePanelText(row.transform, names[i], font, 25,
+                    new Color(0.55f, 1f, 0.52f), new Vector2(0f, 0.68f),
+                    new Vector2(600f, 42f), TextAnchor.MiddleLeft,
+                    new Vector2(112f, 0f));
+                CreatePanelText(row.transform, descriptions[i], font, 17,
+                    new Color(0.86f, 0.92f, 0.9f), new Vector2(0f, 0.30f),
+                    new Vector2(600f, 44f), TextAnchor.MiddleLeft,
+                    new Vector2(112f, 0f));
+            }
+
+            CreatePanelText(content,
+                "GOLDEN BAECHU  —  Collect 3 of each food to unlock a 7-second power-up! Grow bigger and knock obstacles away.",
+                font, 18, new Color(1f, 0.83f, 0.28f),
+                new Vector2(0.5f, 0.045f), new Vector2(760f, 54f),
+                TextAnchor.MiddleLeft, new Vector2(24f, 0f));
+        }
+
+        string[] tabNames = { "01  GAME INFO", "02  CONTROLS", "03  ITEMS" };
+        for (int i = 0; i < 3; i++)
+        {
+            Transform tabButton = window.Find(tabNames[i] + " Button");
+            if (tabButton == null) continue;
+            Image tabImage = tabButton.GetComponent<Image>();
+            if (tabImage != null)
+                tabImage.color = i == selectedInfoTab
+                    ? new Color(0.18f, 0.42f, 0.28f, 1f)
+                    : new Color(0.04f, 0.12f, 0.13f, 1f);
+        }
+    }
+
+    GameObject CreatePanelImage(Transform parent, string objectName, Color color,
+        Vector2 anchor, Vector2 size)
+    {
+        GameObject obj = new GameObject(objectName);
+        obj.transform.SetParent(parent, false);
+        Image image = obj.AddComponent<Image>();
+        image.color = color;
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = size;
+        rect.anchoredPosition = Vector2.zero;
+        return obj;
+    }
+
+    GameObject CreatePanelButton(Transform parent, string label, Vector2 anchor,
+        Vector2 size, Font font, int fontSize, UnityEngine.Events.UnityAction action = null,
+        string objectName = null)
+    {
+        GameObject obj = CreatePanelImage(parent, objectName ?? (label + " Button"),
+            new Color(0.04f, 0.12f, 0.13f, 1f), anchor, size);
+        Button button = obj.AddComponent<Button>();
+        button.targetGraphic = obj.GetComponent<Image>();
+        button.transition = Selectable.Transition.ColorTint;
+        ColorBlock colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.65f, 1f, 0.62f, 1f);
+        colors.pressedColor = new Color(0.55f, 0.85f, 0.55f, 1f);
+        button.colors = colors;
+        CreatePanelText(obj.transform, label, font, fontSize, Color.white,
+            new Vector2(0.5f, 0.5f), size - new Vector2(20f, 12f),
+            TextAnchor.MiddleCenter);
+        if (action != null) button.onClick.AddListener(action);
+        return obj;
+    }
+
+    void CreatePanelText(Transform parent, string value, Font font, int size,
+        Color color, Vector2 anchor, Vector2 dimensions,
+        TextAnchor alignment = TextAnchor.MiddleCenter, Vector2? offset = null)
+    {
+        GameObject textObject = new GameObject(value + " Text");
+        textObject.transform.SetParent(parent, false);
+        Text label = textObject.AddComponent<Text>();
+        label.font = font;
+        label.text = value;
+        label.fontSize = size;
+        label.fontStyle = FontStyle.Bold;
+        label.alignment = alignment;
+        label.color = color;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Overflow;
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = dimensions;
+        rect.anchoredPosition = offset ?? Vector2.zero;
     }
 
     void StartGame()
