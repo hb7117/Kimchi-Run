@@ -27,8 +27,19 @@ public class Spawner : MonoBehaviour
             !HasObstacleAtSpawnPoint(spawnPosition, randomObject))
             Instantiate(randomObject, spawnPosition, Quaternion.identity);
 
-        // Twice the previous spawn frequency; the original interval is divided by three.
-        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 3f);
+        // Keep the next building at least one building-width behind this one.
+        float nextSpawnDelay = Random.Range(minSpawnDelay, maxSpawnDelay) / 3f;
+        if (randomObject.GetComponent<Destroyer>() != null)
+        {
+            SpriteRenderer buildingRenderer = randomObject.GetComponent<SpriteRenderer>();
+            Mover buildingMover = randomObject.GetComponent<Mover>();
+            float buildingWidth = buildingRenderer != null ? buildingRenderer.bounds.size.x : 3.53f;
+            float buildingSpeed = buildingMover != null ? Mathf.Abs(buildingMover.moveSpeed) : 5f;
+            float safeBuildingDelay = buildingWidth / Mathf.Max(buildingSpeed, 0.01f) + 0.08f;
+            nextSpawnDelay = Mathf.Max(nextSpawnDelay, safeBuildingDelay);
+        }
+
+        Invoke(nameof(Spawn), nextSpawnDelay);
     }
 
     bool HasObstacleAtSpawnPoint(Vector3 position, GameObject objectToSpawn)
