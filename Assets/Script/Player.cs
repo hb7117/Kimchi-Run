@@ -77,6 +77,7 @@ public class Player : MonoBehaviour
         GoldBaechuPickup goldPickup = other.GetComponentInParent<GoldBaechuPickup>();
         if (goldPickup != null && goldPickup.TryCollect())
         {
+            GameAudio.PlayPickup();
             ActivateGoldPower();
             Destroy(goldPickup.gameObject);
             return;
@@ -117,6 +118,7 @@ public class Player : MonoBehaviour
             return;
         }
 
+        GameAudio.PlayPickup();
         FoodCounter foodCounter = GetComponent<FoodCounter>();
         if (foodCounter != null)
             foodCounter.Collect(food.foodType);
