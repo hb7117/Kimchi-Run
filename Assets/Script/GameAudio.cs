@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 // Generates lightweight arcade-style music and impact SFX at runtime.
 public class GameAudio : MonoBehaviour
@@ -23,6 +24,7 @@ public class GameAudio : MonoBehaviour
     private int selectedInfoTab;
 
     public static bool IsMainMenuActive { get; private set; }
+    public static Sprite RestartButtonSprite { get; private set; }
 
     public static void EnsureCreated()
     {
@@ -145,6 +147,7 @@ public class GameAudio : MonoBehaviour
         backdropRect.offsetMax = Vector2.zero;
 
         MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
+        RestartButtonSprite = logoAsset != null ? logoAsset.menuButtonSprite : null;
         if (logoAsset != null)
         {
             CreateLogoPart(backdrop.transform, "Logo Left", logoAsset.logoLeft,
@@ -669,6 +672,13 @@ public class GameAudio : MonoBehaviour
         musicSource.Stop();
         if (menuCanvas != null) Destroy(menuCanvas);
         menuCanvas = null;
+        StartCoroutine(LoadMainSceneAfterPreviewCleanup());
+    }
+
+    IEnumerator LoadMainSceneAfterPreviewCleanup()
+    {
+        // Let Unity finish destroying the menu preview player before creating the gameplay scene.
+        yield return null;
         SceneManager.LoadScene("Main");
     }
 
