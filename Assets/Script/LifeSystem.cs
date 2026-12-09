@@ -139,7 +139,8 @@ public class LifeSystem : MonoBehaviour
             MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
             if (logoAsset != null) menuButton = logoAsset.menuButtonSprite;
         }
-        image.sprite = menuButton;
+        // Remove the baked-in main-menu label before adding this button's own label.
+        image.sprite = GameAudio.CreateMenuButtonBackground(menuButton);
         image.type = Image.Type.Simple;
         image.preserveAspect = true;
         image.color = Color.white;
