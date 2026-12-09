@@ -171,13 +171,24 @@ public class LifeSystem : MonoBehaviour
         GameObject buttonObject = new GameObject("Restart Button");
         buttonObject.transform.SetParent(panel.transform, false);
         Image buttonImage = buttonObject.AddComponent<Image>();
-        MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
-        if (logoAsset != null && logoAsset.menuButtonSprite != null)
+        Sprite restartSource = GameAudio.RestartButtonSprite;
+        if (restartSource == null)
         {
-            buttonImage.sprite = GameAudio.CreateMenuButtonBackground(logoAsset.menuButtonSprite);
+            MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
+            if (logoAsset != null) restartSource = logoAsset.menuButtonSprite;
+        }
+
+        if (restartSource != null)
+        {
+            buttonImage.sprite = GameAudio.CreateRedMenuButtonBackground(restartSource);
+            buttonImage.type = Image.Type.Simple;
             buttonImage.preserveAspect = true;
         }
-        buttonImage.color = new Color(1f, 0.38f, 0.32f, 1f);
+        else
+        {
+            Debug.LogError("RESTART 버튼 이미지 원본을 찾을 수 없습니다. MainMenuLogoAsset의 menuButtonSprite를 확인하세요.");
+        }
+        buttonImage.color = Color.white;
 
         Button button = buttonObject.AddComponent<Button>();
         button.targetGraphic = buttonImage;
