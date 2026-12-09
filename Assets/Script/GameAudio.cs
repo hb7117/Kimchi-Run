@@ -19,6 +19,10 @@ public class GameAudio : MonoBehaviour
     private AudioClip jumpClip;
     private AudioClip pickupClip;
     private AudioClip healthPickupClip;
+    private AudioClip goldGrowClip;
+    private AudioClip goldFullPowerClip;
+    private AudioClip goldShrinkClip;
+    private AudioClip obstacleSmashClip;
     private AudioClip gameplayMusicClip;
     private AudioClip buttonHoverClip;
     private AudioClip buttonClickClip;
@@ -62,6 +66,30 @@ public class GameAudio : MonoBehaviour
             instance.sfxSource.PlayOneShot(instance.healthPickupClip, 0.9f);
     }
 
+    public static void PlayGoldGrow()
+    {
+        if (instance != null && instance.sfxSource != null && instance.goldGrowClip != null)
+            instance.sfxSource.PlayOneShot(instance.goldGrowClip, 0.9f);
+    }
+
+    public static void PlayGoldFullPower()
+    {
+        if (instance != null && instance.sfxSource != null && instance.goldFullPowerClip != null)
+            instance.sfxSource.PlayOneShot(instance.goldFullPowerClip, 1f);
+    }
+
+    public static void PlayGoldShrink()
+    {
+        if (instance != null && instance.sfxSource != null && instance.goldShrinkClip != null)
+            instance.sfxSource.PlayOneShot(instance.goldShrinkClip, 0.85f);
+    }
+
+    public static void PlayObstacleSmash()
+    {
+        if (instance != null && instance.sfxSource != null && instance.obstacleSmashClip != null)
+            instance.sfxSource.PlayOneShot(instance.obstacleSmashClip, 1f);
+    }
+
     void Awake()
     {
         if (instance != null && instance != this)
@@ -89,6 +117,10 @@ public class GameAudio : MonoBehaviour
         jumpClip = CreateJumpClip();
         pickupClip = CreatePickupClip();
         healthPickupClip = CreateHealthPickupClip();
+        goldGrowClip = CreateGoldGrowClip();
+        goldFullPowerClip = CreateGoldFullPowerClip();
+        goldShrinkClip = CreateGoldShrinkClip();
+        obstacleSmashClip = CreateObstacleSmashClip();
         buttonHoverClip = CreateUiTone(760f, 0.055f, 0.16f, "Button Hover");
         buttonClickClip = CreateButtonClickClip();
         musicSource.clip = CreateBackgroundMusic();
@@ -748,6 +780,93 @@ public class GameAudio : MonoBehaviour
         }
 
         AudioClip clip = AudioClip.Create("Health Pickup - Rising Power Up", count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    AudioClip CreateGoldGrowClip()
+    {
+        const int rate = 44100;
+        const float duration = 0.62f;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] samples = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float p = t / duration;
+            float frequency = Mathf.Lerp(150f, 920f, p * p);
+            float envelope = Mathf.Sin(Mathf.PI * p) * 0.7f;
+            float airy = (Mathf.PerlinNoise(i * 0.025f, 0.73f) * 2f - 1f) *
+                         Mathf.Sin(Mathf.PI * p) * 0.22f;
+            float tone = Mathf.Sin(2f * Mathf.PI * frequency * t);
+            float harmonic = Mathf.Sin(2f * Mathf.PI * frequency * 2.01f * t) * 0.22f;
+            samples[i] = (tone * 0.45f + harmonic + airy) * envelope;
+        }
+        AudioClip clip = AudioClip.Create("Golden Kimchi - Growing Whoosh", count, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    AudioClip CreateGoldFullPowerClip()
+    {
+        const int rate = 44100;
+        const float duration = 0.48f;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] samples = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float thump = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(105f, 48f, t / duration) * t) *
+                          Mathf.Exp(-t * 8f);
+            float bright = Mathf.Sin(2f * Mathf.PI * 740f * t) * Mathf.Exp(-t * 12f);
+            float sparkle = Mathf.Sin(2f * Mathf.PI * 1480f * t) * Mathf.Exp(-t * 18f);
+            float noise = (Mathf.PerlinNoise(i * 0.11f, 0.21f) * 2f - 1f) * Mathf.Exp(-t * 24f);
+            samples[i] = (thump * 0.8f + bright * 0.34f + sparkle * 0.16f + noise * 0.22f) * 0.85f;
+        }
+        AudioClip clip = AudioClip.Create("Golden Kimchi - Full Power Burst", count, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    AudioClip CreateGoldShrinkClip()
+    {
+        const int rate = 44100;
+        const float duration = 0.52f;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] samples = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float p = t / duration;
+            float frequency = Mathf.Lerp(980f, 170f, p * p);
+            float envelope = Mathf.Pow(1f - p, 1.45f);
+            float wobble = Mathf.Sin(2f * Mathf.PI * 8f * t) * 0.12f;
+            float tone = Mathf.Sin(2f * Mathf.PI * frequency * t);
+            float low = Mathf.Sin(2f * Mathf.PI * frequency * 0.5f * t) * 0.25f;
+            samples[i] = (tone * 0.48f + low + wobble) * envelope * 0.7f;
+        }
+        AudioClip clip = AudioClip.Create("Golden Kimchi - Shrinking Zip", count, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    AudioClip CreateObstacleSmashClip()
+    {
+        const int rate = 44100;
+        const float duration = 0.38f;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] samples = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float transient = Mathf.Exp(-t * 34f);
+            float lowFrequency = Mathf.Lerp(125f, 42f, t / duration);
+            float low = Mathf.Sin(2f * Mathf.PI * lowFrequency * t) * Mathf.Exp(-t * 9f);
+            float crack = (Mathf.PerlinNoise(i * 0.19f, 0.91f) * 2f - 1f) * transient;
+            float metal = Mathf.Sin(2f * Mathf.PI * 620f * t) * Mathf.Exp(-t * 19f);
+            samples[i] = (low * 0.82f + crack * 0.58f + metal * 0.18f) * 0.9f;
+        }
+        AudioClip clip = AudioClip.Create("Golden Kimchi - Obstacle Smash", count, 1, rate, false);
         clip.SetData(samples, 0);
         return clip;
     }
