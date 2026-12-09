@@ -14,6 +14,7 @@ public class FoodSpawner : MonoBehaviour
     private int nextFoodIndex = 0;
     private static FoodSpawner instance;
     private GameObject activeGoldBaechu;
+    private bool bossBattleActive;
 
     void Awake()
     {
@@ -77,13 +78,26 @@ public class FoodSpawner : MonoBehaviour
         StartCoroutine(GoldBaechuSpawnRoutine());
     }
 
+    public static void SetBossBattleActive(bool active)
+    {
+        if (instance == null) return;
+        instance.bossBattleActive = active;
+        if (active)
+            instance.CancelInvoke(nameof(SpawnFood));
+        else
+            instance.ScheduleNextSpawn();
+    }
+
     void ScheduleNextSpawn()
     {
+        if (bossBattleActive) return;
+        CancelInvoke(nameof(SpawnFood));
         Invoke(nameof(SpawnFood), Random.Range(minSpawnDelay, maxSpawnDelay));
     }
 
     void SpawnFood()
     {
+        if (bossBattleActive) return;
         if (foodPrefabs != null && foodPrefabs.Length > 0)
         {
             GameObject foodPrefab = foodPrefabs[nextFoodIndex % foodPrefabs.Length];
@@ -135,6 +149,9 @@ public class FoodSpawner : MonoBehaviour
         bool firstSpawn = true;
         while (true)
         {
+            while (bossBattleActive)
+                yield return null;
+
             if (!firstSpawn)
                 yield return new WaitForSeconds(goldBaechuSpawnInterval);
 
