@@ -29,6 +29,8 @@ public class LifeSystem : MonoBehaviour
     private GameObject activeHealthPickup;
     private Text playTimeText;
     private float gameStartTime;
+    private bool isPaused;
+    private GameObject pauseCanvas;
 
     void Awake()
     {
@@ -46,10 +48,129 @@ public class LifeSystem : MonoBehaviour
 
     void Update()
     {
-        if (playTimeText == null || isDead) return;
+        if (isDead) return;
+
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+            TogglePause();
+
+        if (isPaused || playTimeText == null) return;
 
         float elapsed = Mathf.Max(0f, Time.time - gameStartTime);
         playTimeText.text = FormatPlayTime(elapsed);
+    }
+
+    void TogglePause()
+    {
+        if (isDead) return;
+
+        if (isPaused)
+        {
+            ResumeGame();
+            return;
+        }
+
+        isPaused = true;
+        ShowPauseMenu();
+        Time.timeScale = 0f;
+        GameAudio.SetGameplayPaused(true);
+    }
+
+    void ShowPauseMenu()
+    {
+        if (pauseCanvas != null)
+        {
+            pauseCanvas.SetActive(true);
+            return;
+        }
+
+        if (EventSystem.current == null)
+        {
+            GameObject eventSystemObject = new GameObject("EventSystem");
+            eventSystemObject.AddComponent<EventSystem>();
+            eventSystemObject.AddComponent<InputSystemUIInputModule>();
+        }
+
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        pauseCanvas = new GameObject("Pause Menu Canvas");
+        Canvas canvas = pauseCanvas.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 180;
+        CanvasScaler scaler = pauseCanvas.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        pauseCanvas.AddComponent<GraphicRaycaster>();
+
+        GameObject backdrop = new GameObject("Pause Backdrop");
+        backdrop.transform.SetParent(pauseCanvas.transform, false);
+        Image backdropImage = backdrop.AddComponent<Image>();
+        backdropImage.color = new Color(0f, 0.025f, 0.02f, 0.82f);
+        RectTransform backdropRect = backdrop.GetComponent<RectTransform>();
+        backdropRect.anchorMin = Vector2.zero;
+        backdropRect.anchorMax = Vector2.one;
+        backdropRect.offsetMin = Vector2.zero;
+        backdropRect.offsetMax = Vector2.zero;
+
+        GameObject title = CreateText(backdrop.transform, "PAUSED", font, 100,
+            new Vector2(0.5f, 0.65f), new Vector2(900f, 150f));
+        Text titleLabel = title.GetComponent<Text>();
+        titleLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
+        Outline titleOutline = title.AddComponent<Outline>();
+        titleOutline.effectColor = new Color(0.015f, 0.08f, 0.045f, 1f);
+        titleOutline.effectDistance = new Vector2(5f, -5f);
+
+        CreatePauseButton(backdrop.transform, "RESUME", font,
+            new Vector2(0.5f, 0.45f), ResumeGame);
+        CreatePauseButton(backdrop.transform, "RESTART", font,
+            new Vector2(0.5f, 0.32f), RestartGame);
+        CreatePauseButton(backdrop.transform, "MAIN MENU", font,
+            new Vector2(0.5f, 0.19f), ReturnToMainMenu);
+    }
+
+    void CreatePauseButton(Transform parent, string label, Font font,
+        Vector2 anchor, UnityEngine.Events.UnityAction action)
+    {
+        GameObject buttonObject = new GameObject(label + " Button");
+        buttonObject.transform.SetParent(parent, false);
+        Image image = buttonObject.AddComponent<Image>();
+        image.color = new Color(0.72f, 0.88f, 0.67f, 1f);
+
+        Button button = buttonObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.transition = Selectable.Transition.ColorTint;
+        ColorBlock colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.82f, 1f, 0.75f, 1f);
+        colors.pressedColor = new Color(0.48f, 0.7f, 0.43f, 1f);
+        colors.fadeDuration = 0.08f;
+        button.colors = colors;
+        button.onClick.AddListener(action);
+        AddRestartButtonSounds(button);
+
+        RectTransform rect = buttonObject.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = new Vector2(430f, 86f);
+        rect.anchoredPosition = Vector2.zero;
+
+        GameObject textObject = CreateText(buttonObject.transform, label, font, 34,
+            new Vector2(0.5f, 0.5f), new Vector2(410f, 78f));
+        textObject.GetComponent<Text>().color = new Color(0.035f, 0.12f, 0.06f, 1f);
+    }
+
+    void ResumeGame()
+    {
+        isPaused = false;
+        if (pauseCanvas != null) pauseCanvas.SetActive(false);
+        Time.timeScale = 1f;
+        GameAudio.SetGameplayPaused(false);
+    }
+
+    void ReturnToMainMenu()
+    {
+        isPaused = false;
+        Time.timeScale = 1f;
+        GameAudio.SetGameplayPaused(false);
+        SceneManager.LoadScene("MainMenu");
     }
 
     string FormatPlayTime(float elapsed)
@@ -293,7 +414,9 @@ public class LifeSystem : MonoBehaviour
 
     void RestartGame()
     {
+        isPaused = false;
         Time.timeScale = 1f;
+        GameAudio.SetGameplayPaused(false);
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
