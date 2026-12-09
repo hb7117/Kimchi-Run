@@ -118,6 +118,7 @@ public class LifeSystem : MonoBehaviour
 
         currentLives = Mathf.Min(maxLives, currentLives + 1);
         UpdateHearts();
+        GameAudio.PlayHealthPickup();
 
         if (activeHealthPickup == pickup)
             activeHealthPickup = null;
