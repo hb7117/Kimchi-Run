@@ -103,7 +103,8 @@ public class LifeSystem : MonoBehaviour
         GameObject backdrop = new GameObject("Pause Backdrop");
         backdrop.transform.SetParent(pauseCanvas.transform, false);
         Image backdropImage = backdrop.AddComponent<Image>();
-        backdropImage.color = new Color(0f, 0.025f, 0.02f, 0.82f);
+        // Keep the gameplay scene visible behind the pause menu, like the supplied menu reference.
+        backdropImage.color = new Color(0.035f, 0.055f, 0.09f, 0.42f);
         RectTransform backdropRect = backdrop.GetComponent<RectTransform>();
         backdropRect.anchorMin = Vector2.zero;
         backdropRect.anchorMax = Vector2.one;
@@ -132,7 +133,16 @@ public class LifeSystem : MonoBehaviour
         GameObject buttonObject = new GameObject(label + " Button");
         buttonObject.transform.SetParent(parent, false);
         Image image = buttonObject.AddComponent<Image>();
-        image.color = new Color(0.72f, 0.88f, 0.67f, 1f);
+        Sprite menuButton = GameAudio.RestartButtonSprite;
+        if (menuButton == null)
+        {
+            MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
+            if (logoAsset != null) menuButton = logoAsset.menuButtonSprite;
+        }
+        image.sprite = menuButton;
+        image.type = Image.Type.Simple;
+        image.preserveAspect = true;
+        image.color = Color.white;
 
         Button button = buttonObject.AddComponent<Button>();
         button.targetGraphic = image;
@@ -149,12 +159,14 @@ public class LifeSystem : MonoBehaviour
         RectTransform rect = buttonObject.GetComponent<RectTransform>();
         rect.anchorMin = anchor;
         rect.anchorMax = anchor;
-        rect.sizeDelta = new Vector2(430f, 86f);
+        rect.sizeDelta = new Vector2(430f, 96f);
         rect.anchoredPosition = Vector2.zero;
 
         GameObject textObject = CreateText(buttonObject.transform, label, font, 34,
-            new Vector2(0.5f, 0.5f), new Vector2(410f, 78f));
-        textObject.GetComponent<Text>().color = new Color(0.035f, 0.12f, 0.06f, 1f);
+            new Vector2(0.5f, 0.5f), new Vector2(410f, 82f));
+        Text buttonLabel = textObject.GetComponent<Text>();
+        buttonLabel.color = Color.black;
+        buttonLabel.rectTransform.anchoredPosition = new Vector2(0f, 5f);
     }
 
     void ResumeGame()
