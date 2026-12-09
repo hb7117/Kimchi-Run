@@ -36,6 +36,8 @@ public class KimchiBossEvent : MonoBehaviour
     private bool battleGameplayStarted;
     private GameObject bossObject;
     private SpriteRenderer bossRenderer;
+    private Vector3 bossBattlePosition;
+    private Vector3 bossBattleScale;
     private GameObject uiObject;
     private Image gaugeFill;
     private Text bossHealthText;
@@ -162,6 +164,32 @@ public class KimchiBossEvent : MonoBehaviour
 
         transform.position = bossBattleFinalPosition;
         transform.localScale = originalPlayerScale * 0.5f;
+
+        // The monster emerges into view from the upper-right sky after the player arrives.
+        if (bossObject != null)
+        {
+            bossObject.SetActive(true);
+            Vector3 bossStartPosition = bossBattlePosition + Vector3.up * 2.2f + Vector3.right * 0.45f;
+            bossObject.transform.position = bossStartPosition;
+            bossObject.transform.localScale = bossBattleScale * 0.18f;
+
+            elapsed = 0f;
+            const float bossEntranceDuration = 0.78f;
+            while (elapsed < bossEntranceDuration)
+            {
+                elapsed += Time.deltaTime;
+                float bossT = Mathf.SmoothStep(0f, 1f,
+                    Mathf.Clamp01(elapsed / bossEntranceDuration));
+                bossObject.transform.position = Vector3.Lerp(bossStartPosition, bossBattlePosition, bossT);
+                bossObject.transform.localScale = Vector3.Lerp(
+                    bossBattleScale * 0.18f, bossBattleScale, bossT);
+                yield return null;
+            }
+
+            bossObject.transform.position = bossBattlePosition;
+            bossObject.transform.localScale = bossBattleScale;
+        }
+
         transitionInProgress = false;
         battleGameplayStarted = true;
         if (uiObject != null) uiObject.SetActive(true);
@@ -630,6 +658,7 @@ public class KimchiBossEvent : MonoBehaviour
         position.z = 0f;
 
         bossObject = new GameObject("KIMCHI MONSTER BOSS");
+        bossBattlePosition = position;
         bossObject.transform.position = position;
         bossRenderer = bossObject.AddComponent<SpriteRenderer>();
         bossSprite = Resources.Load<Sprite>("KimchiBoss");
@@ -654,7 +683,10 @@ public class KimchiBossEvent : MonoBehaviour
             if (bounds.size.x > 0f) bossScale = Mathf.Min(bossScale, maxWidth / bounds.size.x);
             if (bounds.size.y > 0f) bossScale = Mathf.Min(bossScale, maxHeight / bounds.size.y);
         }
-        bossObject.transform.localScale = Vector3.one * bossScale;
+        bossBattleScale = Vector3.one * bossScale;
+        bossObject.transform.localScale = bossBattleScale;
+        // Keep the boss hidden during the white flash and the player's sky entrance.
+        bossObject.SetActive(false);
     }
 
     Sprite CreateKimchiMonsterSprite()
