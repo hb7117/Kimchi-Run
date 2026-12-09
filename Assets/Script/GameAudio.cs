@@ -15,7 +15,9 @@ public class GameAudio : MonoBehaviour
 
     private AudioSource musicSource;
     private AudioSource sfxSource;
+    private AudioSource gameOverSource;
     private AudioClip damageClip;
+    private AudioClip gameOverClip;
     private AudioClip jumpClip;
     private AudioClip pickupClip;
     private AudioClip healthPickupClip;
@@ -46,6 +48,13 @@ public class GameAudio : MonoBehaviour
     {
         if (instance != null && instance.sfxSource != null && instance.damageClip != null)
             instance.sfxSource.PlayOneShot(instance.damageClip, instance.damageVolume);
+    }
+
+    public static void PlayGameOver()
+    {
+        if (instance == null || instance.gameOverSource == null || instance.gameOverClip == null) return;
+        instance.gameOverSource.Stop();
+        instance.gameOverSource.PlayOneShot(instance.gameOverClip);
     }
 
     public static void PlayJump()
@@ -128,7 +137,15 @@ public class GameAudio : MonoBehaviour
         sfxSource.spatialBlend = 0f;
         sfxSource.volume = 1f;
 
+        // Dedicated channel is intentionally not paused with gameplay SFX.
+        gameOverSource = gameObject.AddComponent<AudioSource>();
+        gameOverSource.playOnAwake = false;
+        gameOverSource.loop = false;
+        gameOverSource.spatialBlend = 0f;
+        gameOverSource.volume = 0.9f;
+
         damageClip = CreateDamageClip();
+        gameOverClip = CreateGameOverClip();
         jumpClip = CreateJumpClip();
         pickupClip = CreatePickupClip();
         healthPickupClip = CreateHealthPickupClip();
@@ -932,6 +949,44 @@ public class GameAudio : MonoBehaviour
         }
 
         AudioClip clip = AudioClip.Create("Jump - Arcade Spring", count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    AudioClip CreateGameOverClip()
+    {
+        const int sampleRate = 44100;
+        const float duration = 1.05f;
+        int count = Mathf.CeilToInt(sampleRate * duration);
+        float[] samples = new float[count];
+
+        // A punchy arcade game-over sting: low impact followed by a descending three-note synth.
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)sampleRate;
+            float impactEnvelope = Mathf.Exp(-t * 13f);
+            float impact = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(92f, 38f, t / duration) * t) * impactEnvelope;
+
+            float note = 0f;
+            float[] starts = { 0.08f, 0.34f, 0.62f };
+            float[] frequencies = { 440f, 349.23f, 261.63f };
+            for (int n = 0; n < starts.Length; n++)
+            {
+                float noteTime = t - starts[n];
+                if (noteTime < 0f || noteTime > 0.38f) continue;
+                float envelope = Mathf.Exp(-noteTime * 5.5f) * Mathf.Clamp01(noteTime * 45f);
+                float frequency = frequencies[n] * (1f - 0.08f * noteTime);
+                float fundamental = Mathf.Sin(2f * Mathf.PI * frequency * noteTime);
+                float overtone = Mathf.Sin(2f * Mathf.PI * frequency * 2f * noteTime) * 0.22f;
+                note += (fundamental + overtone) * envelope * 0.34f;
+            }
+
+            float noise = (Mathf.PerlinNoise(i * 0.12f, 0.47f) * 2f - 1f) * Mathf.Exp(-t * 48f) * 0.12f;
+            float fade = Mathf.Clamp01((duration - t) / 0.12f);
+            samples[i] = (impact * 0.42f + note + noise) * fade * 0.78f;
+        }
+
+        AudioClip clip = AudioClip.Create("Game Over - Arcade Defeat Sting", count, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
     }
