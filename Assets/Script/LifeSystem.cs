@@ -214,8 +214,21 @@ public class LifeSystem : MonoBehaviour
             if (playTimeText != null) playTimeText.text = FormatPlayTime(Time.time - gameStartTime);
             if (pickupRoutine != null) StopCoroutine(pickupRoutine);
             if (activeHealthPickup != null) Destroy(activeHealthPickup);
+
+            // Freeze the entire gameplay immediately: no movement, physics, or jump input.
+            isPaused = true;
+            Time.timeScale = 0f;
+            GameAudio.SetGameplayPaused(true);
+            Player player = GetComponent<Player>();
+            if (player != null) player.enabled = false;
+            if (playerBody != null)
+            {
+                playerBody.linearVelocity = Vector2.zero;
+                playerBody.angularVelocity = 0f;
+                playerBody.simulated = false;
+            }
+
             ShowGameOver();
-            StartCoroutine(DeathSequence());
         }
         else if (pickupRoutine == null)
         {
@@ -319,6 +332,8 @@ public class LifeSystem : MonoBehaviour
         panel.transform.SetParent(canvasObject.transform, false);
         Image panelImage = panel.AddComponent<Image>();
         panelImage.color = new Color(0f, 0f, 0f, 0.78f);
+        CanvasGroup panelFade = panel.AddComponent<CanvasGroup>();
+        panelFade.alpha = 0f;
         RectTransform panelRect = panel.GetComponent<RectTransform>();
         panelRect.anchorMin = Vector2.zero;
         panelRect.anchorMax = Vector2.one;
@@ -436,6 +451,22 @@ public class LifeSystem : MonoBehaviour
         menuLabel.rectTransform.anchoredPosition = new Vector2(0f, 5f);
         AddRestartButtonSounds(menuButton);
         menuButton.onClick.AddListener(ReturnToMainMenu);
+
+        // Fade the game-over panel in while the game remains frozen.
+        StartCoroutine(FadeInGameOver(panelFade, 0.85f));
+    }
+
+    IEnumerator FadeInGameOver(CanvasGroup group, float duration)
+    {
+        if (group == null) yield break;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            group.alpha = Mathf.Clamp01(elapsed / duration);
+            yield return null;
+        }
+        group.alpha = 1f;
     }
 
     GameObject CreateText(Transform parent, string value, Font font, int fontSize,
