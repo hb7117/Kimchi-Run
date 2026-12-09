@@ -202,7 +202,7 @@ public class GameAudio : MonoBehaviour
         rect.anchoredPosition = new Vector2(0f, 5f);
     }
 
-    Sprite CreateButtonSpriteWithoutOriginalText(Sprite source)
+    public static Sprite CreateMenuButtonBackground(Sprite source)
     {
         if (source == null || !source.texture.isReadable) return source;
 
@@ -272,7 +272,7 @@ public class GameAudio : MonoBehaviour
         GameObject buttonObject = new GameObject(label + " Button");
         buttonObject.transform.SetParent(parent, false);
         Image image = buttonObject.AddComponent<Image>();
-        image.sprite = CreateButtonSpriteWithoutOriginalText(buttonSprite);
+        image.sprite = CreateMenuButtonBackground(buttonSprite);
         image.preserveAspect = true;
         image.color = Color.white;
         Button button = buttonObject.AddComponent<Button>();
