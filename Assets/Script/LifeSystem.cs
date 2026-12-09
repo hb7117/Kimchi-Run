@@ -215,12 +215,7 @@ public class LifeSystem : MonoBehaviour
             if (pickupRoutine != null) StopCoroutine(pickupRoutine);
             if (activeHealthPickup != null) Destroy(activeHealthPickup);
 
-            // Freeze the entire gameplay immediately: no movement, physics, or jump input.
-            isPaused = true;
-            Time.timeScale = 0f;
-            GameAudio.SetGameplayPaused(true);
-            // Use a dedicated audio channel so the game-over sound still plays while gameplay SFX are paused.
-            GameAudio.PlayGameOver();
+            // Stop player control and physics immediately, but let the collision particles finish first.
             Player player = GetComponent<Player>();
             if (player != null) player.enabled = false;
             if (playerBody != null)
@@ -230,7 +225,9 @@ public class LifeSystem : MonoBehaviour
                 playerBody.simulated = false;
             }
 
-            ShowGameOver();
+            // Player.HandleTrigger creates the hit effect immediately after TakeDamage returns.
+            // Delay the global pause so the final-hit particles can visibly play.
+            StartCoroutine(FinishGameOverAfterHitEffect());
         }
         else if (pickupRoutine == null)
         {
@@ -238,6 +235,19 @@ public class LifeSystem : MonoBehaviour
         }
 
         return true;
+    }
+
+    IEnumerator FinishGameOverAfterHitEffect()
+    {
+        // Keep real time running long enough for the final collision burst to be visible.
+        yield return new WaitForSecondsRealtime(0.55f);
+
+        isPaused = true;
+        Time.timeScale = 0f;
+        GameAudio.SetGameplayPaused(true);
+        // Dedicated audio channel keeps the game-over sound audible while gameplay SFX are paused.
+        GameAudio.PlayGameOver();
+        ShowGameOver();
     }
 
     IEnumerator HealthPickupRoutine()
