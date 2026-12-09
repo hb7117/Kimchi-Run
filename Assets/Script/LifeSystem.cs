@@ -219,6 +219,8 @@ public class LifeSystem : MonoBehaviour
             isPaused = true;
             Time.timeScale = 0f;
             GameAudio.SetGameplayPaused(true);
+            // Use a dedicated audio channel so the game-over sound still plays while gameplay SFX are paused.
+            GameAudio.PlayGameOver();
             Player player = GetComponent<Player>();
             if (player != null) player.enabled = false;
             if (playerBody != null)
