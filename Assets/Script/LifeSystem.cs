@@ -54,10 +54,11 @@ public class LifeSystem : MonoBehaviour
 
     string FormatPlayTime(float elapsed)
     {
-        int totalSeconds = Mathf.FloorToInt(elapsed);
-        int minutes = totalSeconds / 60;
-        int seconds = totalSeconds % 60;
-        return minutes.ToString("00") + ":" + seconds.ToString("00");
+        int totalMilliseconds = Mathf.FloorToInt(elapsed * 1000f);
+        int minutes = totalMilliseconds / 60000;
+        int seconds = (totalMilliseconds / 1000) % 60;
+        int milliseconds = totalMilliseconds % 1000;
+        return minutes.ToString("00") + ":" + seconds.ToString("00") + ":" + milliseconds.ToString("000");
     }
 
     public bool TakeDamage()
