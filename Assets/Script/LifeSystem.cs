@@ -226,7 +226,7 @@ public class LifeSystem : MonoBehaviour
         button.onClick.AddListener(RestartGame);
     }
 
-    void CreateText(Transform parent, string value, Font font, int fontSize,
+    GameObject CreateText(Transform parent, string value, Font font, int fontSize,
         Vector2 anchor, Vector2 size)
     {
         GameObject textObject = new GameObject(value + " Text");
@@ -243,6 +243,7 @@ public class LifeSystem : MonoBehaviour
         rect.anchorMax = anchor;
         rect.sizeDelta = size;
         rect.anchoredPosition = Vector2.zero;
+        return textObject;
     }
 
     void AddRestartButtonSounds(Button button)
