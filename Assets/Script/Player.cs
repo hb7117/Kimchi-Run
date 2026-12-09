@@ -452,71 +452,147 @@ public class Player : MonoBehaviour
 
     void CreateHitEffect(Vector2 position)
     {
-        GameObject effectObject = new GameObject("Obstacle Hit Effect");
-        effectObject.SetActive(false);
-        effectObject.transform.position = position;
+        // Layer 1: a sharp white/yellow impact flash that bursts outward.
+        GameObject sparkObject = new GameObject("Obstacle Impact Sparks");
+        sparkObject.transform.position = position;
+        ParticleSystem sparks = sparkObject.AddComponent<ParticleSystem>();
+        sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
-        ParticleSystem particles = effectObject.AddComponent<ParticleSystem>();
-        ParticleSystem.MainModule main = particles.main;
-        main.playOnAwake = false;
-        main.loop = false;
-        main.duration = 0.18f;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, hitEffectDuration);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(3.5f, 7f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
-        main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
-        main.gravityModifier = 0.75f;
-        main.maxParticles = 70;
-        main.stopAction = ParticleSystemStopAction.Destroy;
+        ParticleSystem.MainModule sparkMain = sparks.main;
+        sparkMain.playOnAwake = false;
+        sparkMain.loop = false;
+        sparkMain.duration = 0.12f;
+        sparkMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        sparkMain.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.48f);
+        sparkMain.startSpeed = new ParticleSystem.MinMaxCurve(4.5f, 8.5f);
+        sparkMain.startSize = new ParticleSystem.MinMaxCurve(0.09f, 0.2f);
+        sparkMain.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+        sparkMain.gravityModifier = 0.45f;
+        sparkMain.maxParticles = 100;
+        sparkMain.stopAction = ParticleSystemStopAction.Destroy;
+        sparkMain.startColor = new ParticleSystem.MinMaxGradient(
+            new Color(1f, 0.98f, 0.78f, 1f),
+            new Color(1f, 0.42f, 0.06f, 1f));
 
-        int particleCount = Mathf.Clamp(hitParticleCount, 1, 55);
-        ParticleSystem.EmissionModule emission = particles.emission;
-        emission.rateOverTime = 0;
-        emission.SetBursts(new ParticleSystem.Burst[]
+        ParticleSystem.EmissionModule sparkEmission = sparks.emission;
+        sparkEmission.rateOverTime = 0f;
+        int count = Mathf.Clamp(hitParticleCount, 24, 65);
+        sparkEmission.SetBursts(new ParticleSystem.Burst[]
         {
-            new ParticleSystem.Burst(0f, (short)particleCount),
-            new ParticleSystem.Burst(0.045f, (short)Mathf.Max(8, particleCount / 2))
+            new ParticleSystem.Burst(0f, (short)count),
+            new ParticleSystem.Burst(0.055f, (short)Mathf.Max(12, count / 2))
         });
 
-        ParticleSystem.ShapeModule shape = particles.shape;
-        shape.enabled = true;
-        shape.shapeType = ParticleSystemShapeType.Sphere;
-        shape.radius = 0.2f;
+        ParticleSystem.ShapeModule sparkShape = sparks.shape;
+        sparkShape.enabled = true;
+        sparkShape.shapeType = ParticleSystemShapeType.Cone;
+        sparkShape.angle =  18f;
+        sparkShape.radius = 0.08f;
+        sparkShape.arc = 360f;
 
-        ParticleSystem.ColorOverLifetimeModule color = particles.colorOverLifetime;
-        color.enabled = true;
-        Gradient gradient = new Gradient();
-        gradient.SetKeys(
+        ParticleSystem.ColorOverLifetimeModule sparkColor = sparks.colorOverLifetime;
+        sparkColor.enabled = true;
+        Gradient sparkGradient = new Gradient();
+        sparkGradient.SetKeys(
             new GradientColorKey[]
             {
                 new GradientColorKey(Color.white, 0f),
-                new GradientColorKey(new Color(1f, 0.95f, 0.2f), 0.18f),
-                new GradientColorKey(new Color(1f, 0.42f, 0.04f), 0.62f),
-                new GradientColorKey(new Color(1f, 0.08f, 0.02f), 1f)
+                new GradientColorKey(new Color(1f, 0.9f, 0.18f), 0.28f),
+                new GradientColorKey(new Color(1f, 0.28f, 0.025f), 1f)
             },
             new GradientAlphaKey[]
             {
                 new GradientAlphaKey(1f, 0f),
-                new GradientAlphaKey(1f, 0.6f),
+                new GradientAlphaKey(1f, 0.45f),
                 new GradientAlphaKey(0f, 1f)
-            }
-        );
-        color.color = new ParticleSystem.MinMaxGradient(gradient);
+            });
+        sparkColor.color = new ParticleSystem.MinMaxGradient(sparkGradient);
 
-        ParticleSystem.SizeOverLifetimeModule size = particles.sizeOverLifetime;
-        size.enabled = true;
-        AnimationCurve sizeCurve = new AnimationCurve(
-            new Keyframe(0f, 1f),
-            new Keyframe(0.55f, 0.8f),
-            new Keyframe(1f, 0f)
-        );
-        size.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
+        ParticleSystem.SizeOverLifetimeModule sparkSize = sparks.sizeOverLifetime;
+        sparkSize.enabled = true;
+        sparkSize.size = new ParticleSystem.MinMaxCurve(1f,
+            new AnimationCurve(new Keyframe(0f, 1.25f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 0f)));
 
-        ParticleSystemRenderer particleRenderer = effectObject.GetComponent<ParticleSystemRenderer>();
-        particleRenderer.sortingOrder = 30;
+        ParticleSystemRenderer sparkRenderer = sparkObject.GetComponent<ParticleSystemRenderer>();
+        sparkRenderer.renderMode = ParticleSystemRenderMode.StretchedBillboard;
+        sparkRenderer.velocityScale = 0.18f;
+        sparkRenderer.lengthScale = 2.2f;
+        sparkRenderer.sortingOrder = 32;
+        AssignImpactParticleMaterial(sparkRenderer, "Obstacle Impact Spark Material");
+        sparks.Play();
 
-        effectObject.SetActive(true);
-        particles.Play();
+        // Layer 2: a fast circular shockwave makes the hit read as a solid impact.
+        GameObject ringObject = new GameObject("Obstacle Impact Shockwave");
+        ringObject.transform.position = position;
+        ParticleSystem ring = ringObject.AddComponent<ParticleSystem>();
+        ring.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        ParticleSystem.MainModule ringMain = ring.main;
+        ringMain.playOnAwake = false;
+        ringMain.loop = false;
+        ringMain.duration = 0.08f;
+        ringMain.simulationSpace = ParticleSystemSimulationSpace.World;
+        ringMain.startLifetime = 0.28f;
+        ringMain.startSpeed = 2.6f;
+        ringMain.startSize = 0.13f;
+        ringMain.startColor = new Color(1f, 0.96f, 0.55f, 1f);
+        ringMain.maxParticles = 32;
+        ringMain.stopAction = ParticleSystemStopAction.Destroy;
+
+        ParticleSystem.EmissionModule ringEmission = ring.emission;
+        ringEmission.rateOverTime = 0f;
+        ringEmission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 22) });
+
+        ParticleSystem.ShapeModule ringShape = ring.shape;
+        ringShape.enabled = true;
+        ringShape.shapeType = ParticleSystemShapeType.Circle;
+        ringShape.radius = 0.12f;
+        ringShape.arc = 360f;
+
+        ParticleSystem.ColorOverLifetimeModule ringColor = ring.colorOverLifetime;
+        ringColor.enabled = true;
+        Gradient ringGradient = new Gradient();
+        ringGradient.SetKeys(
+            new GradientColorKey[]
+            {
+                new GradientColorKey(Color.white, 0f),
+                new GradientColorKey(new Color(1f, 0.65f, 0.08f), 1f)
+            },
+            new GradientAlphaKey[]
+            {
+                new GradientAlphaKey(1f, 0f),
+                new GradientAlphaKey(0.8f, 0.55f),
+                new GradientAlphaKey(0f, 1f)
+            });
+        ringColor.color = new ParticleSystem.MinMaxGradient(ringGradient);
+
+        ParticleSystem.SizeOverLifetimeModule ringSize = ring.sizeOverLifetime;
+        ringSize.enabled = true;
+        ringSize.size = new ParticleSystem.MinMaxCurve(1f,
+            new AnimationCurve(new Keyframe(0f, 0.25f), new Keyframe(0.35f, 1.8f), new Keyframe(1f, 0f)));
+
+        ParticleSystemRenderer ringRenderer = ringObject.GetComponent<ParticleSystemRenderer>();
+        ringRenderer.renderMode = ParticleSystemRenderMode.Billboard;
+        ringRenderer.sortingOrder = 31;
+        AssignImpactParticleMaterial(ringRenderer, "Obstacle Impact Flash Material");
+        ring.Play();
     }
-}
+
+    void AssignImpactParticleMaterial(ParticleSystemRenderer particleRenderer, string materialName)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null)
+            shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null)
+            shader = Shader.Find("Sprites/Default");
+
+        if (shader == null) return;
+
+        Material material = new Material(shader);
+        material.name = materialName;
+        if (material.HasProperty("_BaseColor"))
+            material.SetColor("_BaseColor", Color.white);
+        if (material.HasProperty("_Color"))
+            material.SetColor("_Color", Color.white);
+        particleRenderer.material = material;
+    }}
