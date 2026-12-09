@@ -135,6 +135,7 @@ public class Player : MonoBehaviour
         }
 
         GameAudio.PlayPickup();
+        CreateFoodPickupEffect(foodRenderer.bounds.center, food.foodType);
         FoodCounter foodCounter = GetComponent<FoodCounter>();
         if (foodCounter != null)
             foodCounter.Collect(food.foodType);
@@ -335,6 +336,87 @@ public class Player : MonoBehaviour
 
         cameraTransform.localPosition = originalPosition;
         cameraShakeRoutine = null;
+    }
+
+    void CreateFoodPickupEffect(Vector3 position, FoodItem.FoodType foodType)
+    {
+        GameObject effectObject = new GameObject("Food Pickup Sparkle");
+        effectObject.transform.position = position;
+
+        ParticleSystem particles = effectObject.AddComponent<ParticleSystem>();
+        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        ParticleSystem.MainModule main = particles.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.duration = 0.12f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.58f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(2.2f, 4.2f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.075f, 0.16f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+        main.gravityModifier = -0.12f;
+        main.maxParticles = 40;
+        main.stopAction = ParticleSystemStopAction.Destroy;
+
+        Color mainColor;
+        Color highlightColor;
+        switch (foodType)
+        {
+            case FoodItem.FoodType.Garlic:
+                mainColor = new Color(1f, 0.9f, 0.55f);
+                highlightColor = Color.white;
+                break;
+            case FoodItem.FoodType.Gochu:
+                mainColor = new Color(1f, 0.24f, 0.16f);
+                highlightColor = new Color(1f, 0.78f, 0.25f);
+                break;
+            default:
+                mainColor = new Color(0.45f, 1f, 0.35f);
+                highlightColor = new Color(0.9f, 1f, 0.55f);
+                break;
+        }
+
+        main.startColor = new ParticleSystem.MinMaxGradient(mainColor, highlightColor);
+
+        ParticleSystem.EmissionModule emission = particles.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new ParticleSystem.Burst[]
+        {
+            new ParticleSystem.Burst(0f, 22)
+        });
+
+        ParticleSystem.ShapeModule shape = particles.shape;
+        shape.enabled = true;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.12f;
+
+        ParticleSystem.ColorOverLifetimeModule color = particles.colorOverLifetime;
+        color.enabled = true;
+        Gradient gradient = new Gradient();
+        gradient.SetKeys(
+            new GradientColorKey[]
+            {
+                new GradientColorKey(highlightColor, 0f),
+                new GradientColorKey(mainColor, 0.55f),
+                new GradientColorKey(Color.white, 1f)
+            },
+            new GradientAlphaKey[]
+            {
+                new GradientAlphaKey(1f, 0f),
+                new GradientAlphaKey(0.95f, 0.45f),
+                new GradientAlphaKey(0f, 1f)
+            });
+        color.color = new ParticleSystem.MinMaxGradient(gradient);
+
+        ParticleSystem.SizeOverLifetimeModule size = particles.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f,
+            new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.25f, 1.25f), new Keyframe(1f, 0f)));
+
+        ParticleSystemRenderer particleRenderer = effectObject.GetComponent<ParticleSystemRenderer>();
+        particleRenderer.sortingOrder = 25;
+
+        particles.Play();
     }
 
     void CreateHitEffect(Vector2 position)
