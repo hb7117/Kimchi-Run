@@ -199,6 +199,15 @@ public class LifeSystem : MonoBehaviour
         titleShadow.effectColor = new Color(0f, 0f, 0f, 0.75f);
         titleShadow.effectDistance = new Vector2(8f, -8f);
 
+        GameObject resultTimeObject = CreateText(panel.transform,
+            "PLAY TIME  " + FormatPlayTime(Time.time - gameStartTime), font, 42,
+            new Vector2(0.5f, 0.48f), new Vector2(900, 90));
+        Text resultTimeLabel = resultTimeObject.GetComponent<Text>();
+        resultTimeLabel.color = Color.white;
+        Outline resultTimeOutline = resultTimeObject.AddComponent<Outline>();
+        resultTimeOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+        resultTimeOutline.effectDistance = new Vector2(2f, -2f);
+
         GameObject buttonObject = new GameObject("Restart Button");
         buttonObject.transform.SetParent(panel.transform, false);
         Image buttonImage = buttonObject.AddComponent<Image>();
