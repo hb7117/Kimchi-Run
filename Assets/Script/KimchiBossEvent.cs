@@ -258,6 +258,8 @@ public class KimchiBossEvent : MonoBehaviour
     {
         if (!IsBattleActive || ending || !battleGameplayStarted) return;
 
+        // Keep the encounter scale fixed; only the exit sequence is allowed to shrink the player.
+        transform.localScale = originalPlayerScale * 0.5f;
         floatTime += Time.deltaTime;
         if (!transitionInProgress)
             transform.position = Vector3.Lerp(transform.position, bossBattleFinalPosition, Time.deltaTime * 2.6f);
