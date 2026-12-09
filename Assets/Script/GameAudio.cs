@@ -722,34 +722,32 @@ public class GameAudio : MonoBehaviour
     AudioClip CreateHealthPickupClip()
     {
         const int sampleRate = 44100;
-        const float duration = 0.42f;
+        const float duration = 0.52f;
         int count = Mathf.CeilToInt(sampleRate * duration);
         float[] samples = new float[count];
 
-        // A warm restorative shimmer, distinct from the short two-note food pickup chime.
-        float[] notes = { 523.25f, 659.25f, 783.99f };
-        float[] starts = { 0f, 0.105f, 0.21f };
+        // A distinct arcade healing power-up: rising sweep, warm pulse, and a bright finish.
         for (int i = 0; i < count; i++)
         {
             float t = i / (float)sampleRate;
-            float mix = 0f;
-            for (int n = 0; n < notes.Length; n++)
-            {
-                float localTime = t - starts[n];
-                if (localTime < 0f) continue;
-                float envelope = Mathf.Exp(-localTime * 8.5f) *
-                                 Mathf.Clamp01(localTime / 0.012f);
-                float fundamental = Mathf.Sin(2f * Mathf.PI * notes[n] * localTime);
-                float harmonic = Mathf.Sin(2f * Mathf.PI * notes[n] * 2f * localTime) * 0.16f;
-                mix += (fundamental + harmonic) * envelope * 0.28f;
-            }
+            float progress = t / duration;
+            float sweepFrequency = Mathf.Lerp(360f, 1180f, progress * progress);
+            float sweep = Mathf.Sin(2f * Mathf.PI * sweepFrequency * t);
+            float sweepEnvelope = Mathf.Sin(Mathf.PI * Mathf.Clamp01(progress)) * 0.42f;
 
-            float shimmer = Mathf.Sin(2f * Mathf.PI * 1568f * t) *
-                            Mathf.Exp(-t * 7f) * 0.055f;
-            samples[i] = (mix + shimmer) * 0.72f;
+            float pulsePhase = Mathf.Repeat(t * 9f, 1f);
+            float pulseEnvelope = Mathf.Exp(-pulsePhase * 7f) * Mathf.Exp(-t * 2.8f);
+            float pulseFrequency = Mathf.Lerp(190f, 310f, progress);
+            float pulse = Mathf.Sin(2f * Mathf.PI * pulseFrequency * t) * pulseEnvelope;
+
+            float sparkleEnvelope = Mathf.Exp(-Mathf.Max(0f, t - 0.32f) * 15f);
+            float sparkle = Mathf.Sin(2f * Mathf.PI * 1760f * t) *
+                            sparkleEnvelope * (t >= 0.32f ? 0.2f : 0f);
+
+            samples[i] = (sweep * sweepEnvelope + pulse * 0.22f + sparkle) * 0.68f;
         }
 
-        AudioClip clip = AudioClip.Create("Health Pickup - Restorative Chime", count, 1, sampleRate, false);
+        AudioClip clip = AudioClip.Create("Health Pickup - Rising Power Up", count, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
     }
