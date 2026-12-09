@@ -22,6 +22,10 @@ public class FoodCounter : MonoBehaviour
         totalBaechuCollected >= 3 && totalGarlicCollected >= 3 && totalGochuCollected >= 3;
 
     private Text[] countTexts;
+    private Text comboText;
+    private int comboCount;
+    private float comboResetTime;
+    private const float ComboWindow = 2.5f;
 
     void Awake()
     {
@@ -32,8 +36,43 @@ public class FoodCounter : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        if (comboCount > 0 && Time.time >= comboResetTime)
+        {
+            comboCount = 0;
+            if (comboText != null) comboText.gameObject.SetActive(false);
+        }
+    }
+
+    void RegisterCombo()
+    {
+        if (Time.time > comboResetTime) comboCount = 0;
+        comboCount++;
+        comboResetTime = Time.time + ComboWindow;
+
+        if (comboText == null) return;
+        if (comboCount < 2)
+        {
+            comboText.gameObject.SetActive(false);
+            return;
+        }
+
+        comboText.gameObject.SetActive(true);
+        comboText.text = "COMBO x" + comboCount + "!";
+        comboText.rectTransform.localScale = Vector3.one * 1.2f;
+        CancelInvoke(nameof(ResetComboTextScale));
+        Invoke(nameof(ResetComboTextScale), 0.08f);
+    }
+
+    void ResetComboTextScale()
+    {
+        if (comboText != null) comboText.rectTransform.localScale = Vector3.one;
+    }
+
     public void Collect(FoodItem.FoodType type)
     {
+        RegisterCombo();
         switch (type)
         {
             case FoodItem.FoodType.Baechu:
@@ -133,6 +172,26 @@ public class FoodCounter : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
         canvasObject.AddComponent<GraphicRaycaster>();
+
+        GameObject comboObject = new GameObject("Combo Display");
+        comboObject.transform.SetParent(canvasObject.transform, false);
+        comboText = comboObject.AddComponent<Text>();
+        comboText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        comboText.fontSize = 54;
+        comboText.fontStyle = FontStyle.Bold;
+        comboText.alignment = TextAnchor.MiddleCenter;
+        comboText.color = new Color(1f, 0.88f, 0.22f, 1f);
+        comboText.text = "";
+        RectTransform comboRect = comboText.rectTransform;
+        comboRect.anchorMin = new Vector2(0.5f, 0.78f);
+        comboRect.anchorMax = new Vector2(0.5f, 0.78f);
+        comboRect.sizeDelta = new Vector2(500f, 90f);
+        comboRect.anchoredPosition = Vector2.zero;
+        Outline comboOutline = comboObject.AddComponent<Outline>();
+        comboOutline.effectColor = new Color(0.12f, 0.06f, 0f, 0.95f);
+        comboOutline.effectDistance = new Vector2(3f, -3f);
+        comboObject.AddComponent<Shadow>().effectDistance = new Vector2(4f, -4f);
+        comboObject.SetActive(false);
 
         Sprite[] sprites = { baechuSprite, garlicSprite, gochuSprite };
         string[] labels = { "BAECHU", "GARLIC", "GOCHU" };
