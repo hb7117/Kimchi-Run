@@ -63,7 +63,7 @@ public class GameAudio : MonoBehaviour
 
         damageClip = CreateDamageClip();
         buttonHoverClip = CreateUiTone(760f, 0.055f, 0.16f, "Button Hover");
-        buttonClickClip = CreateUiTone(520f, 0.085f, 0.28f, "Button Click");
+        buttonClickClip = CreateButtonClickClip();
         musicSource.clip = CreateBackgroundMusic();
         SceneManager.sceneLoaded += OnSceneLoaded;
         if (SceneManager.GetActiveScene().name == "MainMenu")
@@ -588,13 +588,44 @@ public class GameAudio : MonoBehaviour
         {
             float t = i / (float)sampleRate;
             float envelope = Mathf.Pow(1f - t / duration, 2.2f);
-            float pitchDrop = clipName == "Button Click" ? 1f - (t / duration) * 0.12f : 1f;
-            float fundamental = Mathf.Sin(2f * Mathf.PI * frequency * pitchDrop * t);
-            float harmonic = Mathf.Sin(2f * Mathf.PI * frequency * 2f * pitchDrop * t) * 0.18f;
+            float fundamental = Mathf.Sin(2f * Mathf.PI * frequency * t);
+            float harmonic = Mathf.Sin(2f * Mathf.PI * frequency * 2f * t) * 0.18f;
             samples[i] = (fundamental + harmonic) * envelope * volume;
         }
 
         AudioClip clip = AudioClip.Create(clipName, count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    AudioClip CreateButtonClickClip()
+    {
+        const int sampleRate = 44100;
+        const float duration = 0.105f;
+        int count = Mathf.CeilToInt(sampleRate * duration);
+        float[] samples = new float[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)sampleRate;
+            float normalized = t / duration;
+
+            // A short, soft mechanical tick followed by a warm pop.
+            float bodyEnvelope = Mathf.Pow(1f - normalized, 3.2f);
+            float bodyFrequency = Mathf.Lerp(420f, 185f, normalized);
+            float body = Mathf.Sin(2f * Mathf.PI * bodyFrequency * t) * bodyEnvelope * 0.42f;
+
+            float tickEnvelope = Mathf.Exp(-t * 190f);
+            float tick = (Mathf.Sin(2f * Mathf.PI * 1450f * t) * 0.55f +
+                          Mathf.Sin(2f * Mathf.PI * 2350f * t) * 0.2f) * tickEnvelope;
+
+            float noise = (Mathf.PerlinNoise(t * 18000f, 0.37f) * 2f - 1f) *
+                          Mathf.Exp(-t * 260f) * 0.12f;
+
+            samples[i] = (body + tick + noise) * 0.58f;
+        }
+
+        AudioClip clip = AudioClip.Create("Button Click - Soft Pop", count, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
     }
