@@ -13,6 +13,7 @@ public class FoodCounter : MonoBehaviour
     private int baechuCount;
     private int garlicCount;
     private int gochuCount;
+    private bool bossEventTriggered;
 
     // Cumulative collected totals unlock the special golden baechu.
     private int totalBaechuCollected;
@@ -33,6 +34,8 @@ public class FoodCounter : MonoBehaviour
         {
             CreateUI();
             UpdateUI();
+            if (GetComponent<KimchiBossEvent>() == null)
+                gameObject.AddComponent<KimchiBossEvent>();
         }
     }
 
@@ -89,6 +92,26 @@ public class FoodCounter : MonoBehaviour
                 break;
         }
 
+        UpdateUI();
+
+        // Ten carried ingredients trigger the airborne Kimchi Monster encounter.
+        if (!bossEventTriggered && baechuCount + garlicCount + gochuCount >= 10)
+        {
+            KimchiBossEvent bossEvent = GetComponent<KimchiBossEvent>();
+            if (bossEvent != null)
+            {
+                bossEventTriggered = true;
+                bossEvent.BeginBossBattle(this);
+            }
+        }
+    }
+
+    public void ResetAfterBossBattle()
+    {
+        baechuCount = 0;
+        garlicCount = 0;
+        gochuCount = 0;
+        bossEventTriggered = false;
         UpdateUI();
     }
 
