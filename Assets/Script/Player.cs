@@ -35,7 +35,7 @@ public class Player : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space) && jumpCount < MaxJumpCount)
+        if ((Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) && jumpCount < MaxJumpCount)
         {
             PlayerRigidBody.linearVelocity = new Vector2(
                 PlayerRigidBody.linearVelocity.x,
