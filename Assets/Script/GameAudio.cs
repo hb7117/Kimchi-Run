@@ -416,7 +416,7 @@ public class GameAudio : MonoBehaviour
         else
         {
             CreatePanelText(content, "달리는 동안 음식을 모아 보세요!", font, 29, Color.white,
-                new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
+                new Vector2(0.5f, 0.76f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
                 new Vector2(34f, 0f));
 
             FoodCounter counter = FindFirstObjectByType<FoodCounter>();
