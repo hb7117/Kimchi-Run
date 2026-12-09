@@ -104,21 +104,26 @@ public class KimchiBossEvent : MonoBehaviour
         Vector3 runStartPosition = originalPlayerPosition;
         Vector3 runStartScale = originalPlayerScale;
 
-        // Grow and lift the runner while the original running scene is still visible.
+        // At the tenth ingredient, clearly lift and enlarge the runner before the white transition.
         float elapsed = 0f;
-        const float runLiftDuration = 0.62f;
+        const float runLiftDuration = 0.9f;
+        const float runLiftHeight = 1.55f;
+        const float runGrowScale = 1.8f;
         while (elapsed < runLiftDuration)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / runLiftDuration));
-            transform.position = runStartPosition + Vector3.up * Mathf.Lerp(0f, 0.8f, t);
-            transform.localScale = Vector3.Lerp(runStartScale, runStartScale * 1.55f, t);
+            transform.position = runStartPosition + Vector3.up * Mathf.Lerp(0f, runLiftHeight, t);
+            transform.localScale = Vector3.Lerp(runStartScale, runStartScale * runGrowScale, t);
             yield return null;
         }
 
-        // Fade to white only after the running-scene lift is complete.
+        transform.position = runStartPosition + Vector3.up * runLiftHeight;
+        transform.localScale = runStartScale * runGrowScale;
+
+        // Only after the growth-and-rise animation finishes, turn the entire screen white.
         elapsed = 0f;
-        const float whiteFlashDuration = 0.18f;
+        const float whiteFlashDuration = 0.24f;
         while (elapsed < whiteFlashDuration)
         {
             elapsed += Time.deltaTime;
