@@ -77,7 +77,6 @@ public class Player : MonoBehaviour
         GoldBaechuPickup goldPickup = other.GetComponentInParent<GoldBaechuPickup>();
         if (goldPickup != null && goldPickup.TryCollect())
         {
-            GameAudio.PlayPickup();
             ActivateGoldPower();
             Destroy(goldPickup.gameObject);
             return;
@@ -137,6 +136,7 @@ public class Player : MonoBehaviour
     IEnumerator GoldPowerRoutine()
     {
         goldPowerActive = true;
+        GameAudio.PlayGoldGrow();
 
         // Growth and shrink animations are included in the total 7-second power duration.
         const float transitionDuration = 0.6f;
@@ -154,9 +154,11 @@ public class Player : MonoBehaviour
         }
 
         transform.localScale = originalScale * goldPowerScale;
+        GameAudio.PlayGoldFullPower();
         yield return new WaitForSeconds(holdDuration);
 
         // Smoothly return to the original size before the 7-second effect ends.
+        GameAudio.PlayGoldShrink();
         elapsed = 0f;
         while (elapsed < transitionDuration)
         {
@@ -175,6 +177,8 @@ public class Player : MonoBehaviour
     void KnockAwayObstacle(GameObject obstacle)
     {
         if (obstacle == null) return;
+
+        GameAudio.PlayObstacleSmash();
 
         Collider2D obstacleCollider = obstacle.GetComponent<Collider2D>();
         if (obstacleCollider != null)
