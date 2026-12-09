@@ -32,6 +32,8 @@ public class KimchiBossEvent : MonoBehaviour
     private bool ending;
     private GameObject skyObject;
     private Sprite skySprite;
+    private bool skySpriteIsRuntimeGenerated;
+    private bool battleGameplayStarted;
     private GameObject bossObject;
     private SpriteRenderer bossRenderer;
     private GameObject uiObject;
@@ -59,6 +61,9 @@ public class KimchiBossEvent : MonoBehaviour
         lifeSystem = GetComponent<LifeSystem>();
         playerBody = GetComponent<Rigidbody2D>();
         playerRenderer = GetComponent<SpriteRenderer>();
+        Player playerController = GetComponent<Player>();
+        if (playerController != null)
+            playerController.CancelGoldPowerForBossBattle();
         originalPlayerPosition = transform.position;
         originalPlayerScale = transform.localScale;
         originalBodySimulation = playerBody != null && playerBody.simulated;
@@ -69,6 +74,7 @@ public class KimchiBossEvent : MonoBehaviour
         bossHitsRemaining = Mathf.Max(8, hitsToDefeat);
         survivalGauge = 100f;
         floatTime = 0f;
+        battleGameplayStarted = false;
 
         Mover.GameplaySuspended = true;
         FoodSpawner.SetBossBattleActive(true);
@@ -86,6 +92,7 @@ public class KimchiBossEvent : MonoBehaviour
         CreateBoss();
         PositionPlayerForBossBattle();
         CreateBossUI();
+        uiObject.SetActive(false);
         CreateTransitionOverlay();
         GameAudio.PlayGoldGrow();
         StartCoroutine(EnterBattleSequence());
@@ -94,25 +101,56 @@ public class KimchiBossEvent : MonoBehaviour
     IEnumerator EnterBattleSequence()
     {
         transitionInProgress = true;
-        Vector3 startPosition = GetViewportPosition(0.23f, 0.035f, originalPlayerPosition.z);
-        transform.position = startPosition;
-        transform.localScale = originalPlayerScale * 0.12f;
+        Vector3 runStartPosition = originalPlayerPosition;
+        Vector3 runStartScale = originalPlayerScale;
 
-        // A quick white flash reveals the sky arena as the player rises and grows.
+        // Grow and lift the runner while the original running scene is still visible.
         float elapsed = 0f;
-        const float duration = 0.72f;
-        while (elapsed < duration)
+        const float runLiftDuration = 0.62f;
+        while (elapsed < runLiftDuration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-            transform.position = Vector3.Lerp(startPosition, bossBattleFinalPosition, t);
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / runLiftDuration));
+            transform.position = runStartPosition + Vector3.up * Mathf.Lerp(0f, 0.8f, t);
+            transform.localScale = Vector3.Lerp(runStartScale, runStartScale * 1.55f, t);
+            yield return null;
+        }
+
+        // Fade to white only after the running-scene lift is complete.
+        elapsed = 0f;
+        const float whiteFlashDuration = 0.18f;
+        while (elapsed < whiteFlashDuration)
+        {
+            elapsed += Time.deltaTime;
+            if (transitionOverlay != null)
+            {
+                Color white = Color.white;
+                white.a = Mathf.Clamp01(elapsed / whiteFlashDuration);
+                transitionOverlay.color = white;
+            }
+            yield return null;
+        }
+
+        // Reveal the project's sky asset behind the white flash.
+        if (skyObject != null) skyObject.SetActive(true);
+        Vector3 skyStartPosition = GetViewportPosition(0.23f, 0.035f, originalPlayerPosition.z);
+        transform.position = skyStartPosition;
+        transform.localScale = originalPlayerScale * 0.12f;
+
+        elapsed = 0f;
+        const float skyRiseDuration = 0.82f;
+        while (elapsed < skyRiseDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / skyRiseDuration));
+            transform.position = Vector3.Lerp(skyStartPosition, bossBattleFinalPosition, t);
             transform.localScale = Vector3.Lerp(originalPlayerScale * 0.12f,
                 originalPlayerScale * 0.5f, t);
             if (transitionOverlay != null)
             {
-                Color color = Color.white;
-                color.a = Mathf.Lerp(1f, 0f, Mathf.Clamp01(elapsed / 0.24f));
-                transitionOverlay.color = color;
+                Color white = Color.white;
+                white.a = 1f - t;
+                transitionOverlay.color = white;
             }
             yield return null;
         }
@@ -120,6 +158,8 @@ public class KimchiBossEvent : MonoBehaviour
         transform.position = bossBattleFinalPosition;
         transform.localScale = originalPlayerScale * 0.5f;
         transitionInProgress = false;
+        battleGameplayStarted = true;
+        if (uiObject != null) uiObject.SetActive(true);
         if (bannerText != null) bannerText.text = "KIMCHI MONSTER!";
         yield return new WaitForSeconds(0.9f);
         if (bannerText != null && IsBattleActive)
@@ -166,8 +206,6 @@ public class KimchiBossEvent : MonoBehaviour
 
         transform.position = originalPlayerPosition;
         transform.localScale = originalPlayerScale;
-        FinishBattle();
-
         if (transitionOverlay != null)
         {
             elapsed = 0f;
@@ -180,6 +218,7 @@ public class KimchiBossEvent : MonoBehaviour
                 yield return null;
             }
         }
+        FinishBattle();
         if (transitionCanvasObject != null) Destroy(transitionCanvasObject);
         transitionCanvasObject = null;
         transitionOverlay = null;
@@ -212,12 +251,12 @@ public class KimchiBossEvent : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        transitionOverlay.color = Color.white;
+        transitionOverlay.color = new Color(1f, 1f, 1f, 0f);
     }
 
     void Update()
     {
-        if (!IsBattleActive || ending) return;
+        if (!IsBattleActive || ending || !battleGameplayStarted) return;
 
         floatTime += Time.deltaTime;
         if (!transitionInProgress)
@@ -360,10 +399,11 @@ public class KimchiBossEvent : MonoBehaviour
             foodCounter.ResetAfterBossBattle();
 
         if (skyObject != null) Destroy(skyObject);
-        if (skySprite != null)
+        if (skySpriteIsRuntimeGenerated && skySprite != null)
         {
-            Destroy(skySprite.texture);
+            Texture2D generatedSkyTexture = skySprite.texture;
             Destroy(skySprite);
+            if (generatedSkyTexture != null) Destroy(generatedSkyTexture);
         }
         if (bossObject != null) Destroy(bossObject);
         if (uiObject != null) Destroy(uiObject);
@@ -382,6 +422,8 @@ public class KimchiBossEvent : MonoBehaviour
         }
         skyObject = null;
         skySprite = null;
+        skySpriteIsRuntimeGenerated = false;
+        battleGameplayStarted = false;
         bossObject = null;
         uiObject = null;
         projectileSprite = null;
@@ -526,32 +568,27 @@ public class KimchiBossEvent : MonoBehaviour
         Camera camera = Camera.main;
         if (camera == null) return;
 
-        Texture2D texture = new Texture2D(512, 256, TextureFormat.RGBA32, false);
-        texture.filterMode = FilterMode.Bilinear;
-        Color[] pixels = new Color[512 * 256];
-        Color top = new Color(0.18f, 0.57f, 0.91f, 1f);
-        Color bottom = new Color(0.69f, 0.88f, 0.98f, 1f);
-        for (int y = 0; y < 256; y++)
+        Player playerController = GetComponent<Player>();
+        skySprite = playerController != null ? playerController.bossBattleSkySprite : null;
+        skySpriteIsRuntimeGenerated = false;
+        if (skySprite == null)
         {
-            Color row = Color.Lerp(bottom, top, y / 255f);
-            for (int x = 0; x < 512; x++)
-                pixels[y * 512 + x] = row;
+            Debug.LogError("Player의 Boss Battle Sky Sprite에 Assets/Sprites/sky.png가 연결되지 않았습니다.");
+            return;
         }
-        texture.SetPixels(pixels);
-        DrawCloud(texture, 95, 190, 65, 17);
-        DrawCloud(texture, 285, 215, 82, 20);
-        DrawCloud(texture, 430, 165, 58, 15);
-        texture.Apply();
 
-        skySprite = Sprite.Create(texture, new Rect(0, 0, 512, 256), new Vector2(0.5f, 0.5f), 100f);
         skyObject = new GameObject("Kimchi Boss Sky Background");
         SpriteRenderer renderer = skyObject.AddComponent<SpriteRenderer>();
         renderer.sprite = skySprite;
         renderer.sortingOrder = 15;
         float height = camera.orthographicSize * 2f;
         float width = height * camera.aspect;
+        Bounds bounds = skySprite.bounds;
+        float scaleX = width / Mathf.Max(0.01f, bounds.size.x);
+        float scaleY = height / Mathf.Max(0.01f, bounds.size.y);
         skyObject.transform.position = new Vector3(camera.transform.position.x, camera.transform.position.y, 5f);
-        skyObject.transform.localScale = new Vector3(width / 5.12f, height / 2.56f, 1f);
+        skyObject.transform.localScale = new Vector3(scaleX, scaleY, 1f);
+        skyObject.SetActive(false);
     }
 
     void DrawCloud(Texture2D texture, int centerX, int centerY, int radiusX, int radiusY)
