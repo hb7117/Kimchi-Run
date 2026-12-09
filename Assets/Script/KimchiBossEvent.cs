@@ -20,6 +20,10 @@ public class KimchiBossEvent : MonoBehaviour
     private Vector3 originalPlayerPosition;
     private Vector3 originalPlayerScale;
     private Vector3 bossBattlePlayerPosition;
+    private Vector3 bossBattleFinalPosition;
+    private GameObject transitionCanvasObject;
+    private Image transitionOverlay;
+    private bool transitionInProgress;
     private bool originalBodySimulation;
     private int originalSortingOrder;
     private int bossHitsRemaining;
@@ -82,17 +86,126 @@ public class KimchiBossEvent : MonoBehaviour
         CreateBoss();
         PositionPlayerForBossBattle();
         CreateBossUI();
+        CreateTransitionOverlay();
         GameAudio.PlayGoldGrow();
-        StartCoroutine(ShowIntro());
+        StartCoroutine(EnterBattleSequence());
     }
 
-    IEnumerator ShowIntro()
+    IEnumerator EnterBattleSequence()
     {
-        if (bannerText != null)
-            bannerText.text = "KIMCHI MONSTER!";
+        transitionInProgress = true;
+        Vector3 startPosition = GetViewportPosition(0.23f, 0.035f, originalPlayerPosition.z);
+        transform.position = startPosition;
+        transform.localScale = originalPlayerScale * 0.12f;
+
+        // A quick white flash reveals the sky arena as the player rises and grows.
+        float elapsed = 0f;
+        const float duration = 0.72f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+            transform.position = Vector3.Lerp(startPosition, bossBattleFinalPosition, t);
+            transform.localScale = Vector3.Lerp(originalPlayerScale * 0.12f,
+                originalPlayerScale * 0.5f, t);
+            if (transitionOverlay != null)
+            {
+                Color color = Color.white;
+                color.a = Mathf.Lerp(1f, 0f, Mathf.Clamp01(elapsed / 0.24f));
+                transitionOverlay.color = color;
+            }
+            yield return null;
+        }
+
+        transform.position = bossBattleFinalPosition;
+        transform.localScale = originalPlayerScale * 0.5f;
+        transitionInProgress = false;
+        if (bannerText != null) bannerText.text = "KIMCHI MONSTER!";
         yield return new WaitForSeconds(0.9f);
         if (bannerText != null && IsBattleActive)
-            bannerText.text = "SPACE / CLICK RAPIDLY TO THROW!";
+            bannerText.text = "스페이스바를 눌러 !!";
+    }
+
+    IEnumerator ExitBattleSequence()
+    {
+        transitionInProgress = true;
+        float elapsed = 0f;
+        const float flashDuration = 0.22f;
+        while (elapsed < flashDuration)
+        {
+            elapsed += Time.deltaTime;
+            if (transitionOverlay != null)
+            {
+                Color color = Color.white;
+                color.a = Mathf.Clamp01(elapsed / flashDuration);
+                transitionOverlay.color = color;
+            }
+            yield return null;
+        }
+
+        Vector3 startPosition = transform.position;
+        Vector3 endPosition = GetViewportPosition(0.23f, 0.035f, originalPlayerPosition.z);
+        Vector3 startScale = transform.localScale;
+        elapsed = 0f;
+        const float descendDuration = 0.62f;
+        while (elapsed < descendDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / descendDuration));
+            transform.position = Vector3.Lerp(startPosition, endPosition, t);
+            transform.localScale = Vector3.Lerp(startScale, originalPlayerScale, t);
+            yield return null;
+        }
+
+        transform.position = originalPlayerPosition;
+        transform.localScale = originalPlayerScale;
+        FinishBattle();
+
+        if (transitionOverlay != null)
+        {
+            elapsed = 0f;
+            while (elapsed < 0.2f)
+            {
+                elapsed += Time.deltaTime;
+                Color color = Color.white;
+                color.a = 1f - Mathf.Clamp01(elapsed / 0.2f);
+                transitionOverlay.color = color;
+                yield return null;
+            }
+        }
+        if (transitionCanvasObject != null) Destroy(transitionCanvasObject);
+        transitionCanvasObject = null;
+        transitionOverlay = null;
+        transitionInProgress = false;
+    }
+
+    Vector3 GetViewportPosition(float x, float y, float z)
+    {
+        Camera camera = Camera.main;
+        if (camera == null) return originalPlayerPosition;
+        Vector3 point = camera.ViewportToWorldPoint(
+            new Vector3(x, y, Mathf.Abs(camera.transform.position.z)));
+        point.z = z;
+        return point;
+    }
+
+    void CreateTransitionOverlay()
+    {
+        transitionCanvasObject = new GameObject("Boss Battle White Transition");
+        Canvas canvas = transitionCanvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 500;
+        transitionCanvasObject.AddComponent<CanvasScaler>().uiScaleMode =
+            CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        Image overlayObject = new GameObject("White Flash").AddComponent<Image>();
+        overlayObject.transform.SetParent(transitionCanvasObject.transform, false);
+        transitionOverlay = overlayObject;
+        RectTransform rect = transitionOverlay.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        transitionOverlay.color = Color.white;
     }
 
     void Update()
@@ -100,8 +213,8 @@ public class KimchiBossEvent : MonoBehaviour
         if (!IsBattleActive || ending) return;
 
         floatTime += Time.deltaTime;
-        Vector3 targetPosition = bossBattlePlayerPosition + Vector3.up * playerRiseHeight;
-        transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * 2.6f);
+        if (!transitionInProgress)
+            transform.position = Vector3.Lerp(transform.position, bossBattleFinalPosition, Time.deltaTime * 2.6f);
 
         if (bossObject != null)
         {
@@ -113,7 +226,7 @@ public class KimchiBossEvent : MonoBehaviour
         survivalGauge = Mathf.Max(0f, survivalGauge - gaugeDrainPerSecond * Time.deltaTime);
         UpdateBossUI();
 
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
+        if (!transitionInProgress && Input.GetKeyDown(KeyCode.Space))
             ThrowIngredient();
 
         if (bossHitsRemaining <= 0)
@@ -205,7 +318,7 @@ public class KimchiBossEvent : MonoBehaviour
         GameAudio.PlayObstacleSmash();
         CreateDefeatBurst();
         yield return new WaitForSeconds(1.15f);
-        FinishBattle();
+        yield return StartCoroutine(ExitBattleSequence());
     }
 
     IEnumerator FailSequence()
@@ -214,7 +327,7 @@ public class KimchiBossEvent : MonoBehaviour
         ending = true;
         if (bannerText != null) bannerText.text = "THE MONSTER GOT YOU!";
         yield return new WaitForSeconds(0.65f);
-        FinishBattle();
+        yield return StartCoroutine(ExitBattleSequence());
         if (lifeSystem != null)
             lifeSystem.ResolveBossFailure();
     }
@@ -275,20 +388,18 @@ public class KimchiBossEvent : MonoBehaviour
         Camera camera = Camera.main;
         if (camera != null)
         {
-            // Keep the player on the left side, opposite the boss on the right.
-            Vector3 leftPosition = camera.ViewportToWorldPoint(
-                new Vector3(0.23f, 0.54f, Mathf.Abs(camera.transform.position.z)));
-            leftPosition.z = originalPlayerPosition.z;
-            bossBattlePlayerPosition = leftPosition;
+            // The player starts near the bottom-left and rises to the left-side battle position.
+            bossBattlePlayerPosition = camera.ViewportToWorldPoint(
+                new Vector3(0.23f, 0.22f, Mathf.Abs(camera.transform.position.z)));
+            bossBattlePlayerPosition.z = originalPlayerPosition.z;
         }
         else
         {
             bossBattlePlayerPosition = originalPlayerPosition + Vector3.left * 2f;
         }
 
-        transform.position = bossBattlePlayerPosition;
-
-        // The player is shown at half of their normal size only during the boss encounter.
+        bossBattleFinalPosition = bossBattlePlayerPosition + Vector3.up * playerRiseHeight;
+        transform.position = bossBattleFinalPosition;
         transform.localScale = originalPlayerScale * 0.5f;
     }
 
@@ -309,21 +420,17 @@ public class KimchiBossEvent : MonoBehaviour
         bannerText.color = new Color(1f, 0.94f, 0.72f, 1f);
         AddTextOutline(bannerText.gameObject);
 
-        Text gaugeTitle = CreateUIText(canvas.transform, "BOSS SURVIVAL", font, 23,
-            new Vector2(0.5f, 1f), new Vector2(360f, 30f));
-        gaugeTitle.rectTransform.anchoredPosition = new Vector2(0f, -84f);
-        AddTextOutline(gaugeTitle.gameObject);
 
         GameObject trackObject = new GameObject("Boss Survival Gauge Background");
         trackObject.transform.SetParent(canvas.transform, false);
         Image track = trackObject.AddComponent<Image>();
         track.color = new Color(0.035f, 0.045f, 0.055f, 0.88f);
         RectTransform trackRect = track.rectTransform;
-        trackRect.anchorMin = new Vector2(0.5f, 1f);
-        trackRect.anchorMax = new Vector2(0.5f, 1f);
-        trackRect.pivot = new Vector2(0.5f, 1f);
-        trackRect.anchoredPosition = new Vector2(0f, -116f);
-        trackRect.sizeDelta = new Vector2(500f, 22f);
+        trackRect.anchorMin = new Vector2(0.5f, 0f);
+        trackRect.anchorMax = new Vector2(0.5f, 0f);
+        trackRect.pivot = new Vector2(0.5f, 0f);
+        trackRect.anchoredPosition = new Vector2(0f, 142f);
+        trackRect.sizeDelta = new Vector2(620f, 34f);
 
         GameObject fillObject = new GameObject("Boss Survival Gauge Fill");
         fillObject.transform.SetParent(trackObject.transform, false);
@@ -339,14 +446,30 @@ public class KimchiBossEvent : MonoBehaviour
         fillRect.offsetMin = new Vector2(3f, 3f);
         fillRect.offsetMax = new Vector2(-3f, -3f);
 
+        // A fixed center marker divides the power gauge into safe (green) and danger (red).
+        GameObject markerObject = new GameObject("Kimchi Power Center Marker");
+        markerObject.transform.SetParent(trackObject.transform, false);
+        Image marker = markerObject.AddComponent<Image>();
+        marker.color = Color.white;
+        RectTransform markerRect = marker.rectTransform;
+        markerRect.anchorMin = new Vector2(0.5f, 0f);
+        markerRect.anchorMax = new Vector2(0.5f, 1f);
+        markerRect.sizeDelta = new Vector2(5f, 0f);
+        markerRect.anchoredPosition = Vector2.zero;
+
+        Text powerLabel = CreateUIText(trackObject.transform, "김치파워", font, 20,
+            new Vector2(0.5f, 0.5f), new Vector2(180f, 32f));
+        powerLabel.rectTransform.anchoredPosition = Vector2.zero;
+        AddTextOutline(powerLabel.gameObject);
+
         bossHealthText = CreateUIText(canvas.transform, "BOSS HP  24 / 24", font, 27,
             new Vector2(0.5f, 0.5f), new Vector2(420f, 54f));
         bossHealthText.rectTransform.anchoredPosition = new Vector2(0f, -220f);
         AddTextOutline(bossHealthText.gameObject);
 
-        Text controls = CreateUIText(canvas.transform, "SPACE / LEFT CLICK  -  THROW INGREDIENTS", font, 22,
-            new Vector2(0.5f, 0f), new Vector2(900f, 48f));
-        controls.rectTransform.anchoredPosition = new Vector2(0f, 48f);
+        Text controls = CreateUIText(canvas.transform, "스페이스바를 눌러 !!", font, 24,
+            new Vector2(0.5f, 0f), new Vector2(620f, 48f));
+        controls.rectTransform.anchoredPosition = new Vector2(0f, 82f);
         AddTextOutline(controls.gameObject);
         UpdateBossUI();
     }
@@ -383,11 +506,9 @@ public class KimchiBossEvent : MonoBehaviour
         if (gaugeFill != null)
         {
             gaugeFill.fillAmount = survivalGauge / 100f;
-            gaugeFill.color = survivalGauge > 55f
+            gaugeFill.color = survivalGauge >= 50f
                 ? new Color(0.26f, 0.92f, 0.46f, 1f)
-                : survivalGauge > 25f
-                    ? new Color(1f, 0.72f, 0.16f, 1f)
-                    : new Color(1f, 0.19f, 0.16f, 1f);
+                : new Color(1f, 0.19f, 0.16f, 1f);
         }
         if (bossHealthText != null)
             bossHealthText.text = "BOSS HP  " + bossHitsRemaining + " / " + Mathf.Max(8, hitsToDefeat);
@@ -452,14 +573,13 @@ public class KimchiBossEvent : MonoBehaviour
     void CreateBoss()
     {
         Camera camera = Camera.main;
-        Vector3 position = transform.position + Vector3.right * 4f + Vector3.up * 1.2f;
+        Vector3 position = transform.position + Vector3.right * 3f + Vector3.up * 1.0f;
         if (camera != null)
-            position = camera.ViewportToWorldPoint(new Vector3(0.77f, 0.54f, Mathf.Abs(camera.transform.position.z)));
+            position = camera.ViewportToWorldPoint(new Vector3(0.78f, 0.53f, Mathf.Abs(camera.transform.position.z)));
         position.z = 0f;
 
         bossObject = new GameObject("KIMCHI MONSTER BOSS");
         bossObject.transform.position = position;
-        bossObject.transform.localScale = Vector3.one * 3.45f;
         bossRenderer = bossObject.AddComponent<SpriteRenderer>();
         bossSprite = Resources.Load<Sprite>("KimchiBoss");
         bossSpriteIsRuntimeGenerated = false;
@@ -472,6 +592,18 @@ public class KimchiBossEvent : MonoBehaviour
         bossRenderer.sprite = bossSprite;
         bossRenderer.sortingOrder = 32;
         bossBaseColor = Color.white;
+
+        // Fit the complete boss sprite inside the right side of the camera view.
+        float bossScale = 2.5f;
+        if (camera != null && bossSprite != null)
+        {
+            Bounds bounds = bossSprite.bounds;
+            float maxWidth = (camera.orthographicSize * 2f * camera.aspect) * 0.31f;
+            float maxHeight = (camera.orthographicSize * 2f) * 0.68f;
+            if (bounds.size.x > 0f) bossScale = Mathf.Min(bossScale, maxWidth / bounds.size.x);
+            if (bounds.size.y > 0f) bossScale = Mathf.Min(bossScale, maxHeight / bounds.size.y);
+        }
+        bossObject.transform.localScale = Vector3.one * bossScale;
     }
 
     Sprite CreateKimchiMonsterSprite()
