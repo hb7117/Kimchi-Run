@@ -514,7 +514,7 @@ public class Player : MonoBehaviour
             new AnimationCurve(new Keyframe(0f, 1.25f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 0f)));
 
         ParticleSystemRenderer sparkRenderer = sparkObject.GetComponent<ParticleSystemRenderer>();
-        sparkRenderer.renderMode = ParticleSystemRenderMode.StretchedBillboard;
+        sparkRenderer.renderMode = ParticleSystemRenderMode.Stretch;
         sparkRenderer.velocityScale = 0.18f;
         sparkRenderer.lengthScale = 2.2f;
         sparkRenderer.sortingOrder = 32;
