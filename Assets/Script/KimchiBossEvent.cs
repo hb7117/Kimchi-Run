@@ -420,7 +420,12 @@ public class KimchiBossEvent : MonoBehaviour
         bossObject.transform.position = position;
         bossObject.transform.localScale = Vector3.one * 3.45f;
         bossRenderer = bossObject.AddComponent<SpriteRenderer>();
-        bossSprite = CreateKimchiMonsterSprite();
+        bossSprite = Resources.Load<Sprite>("KimchiBoss");
+        if (bossSprite == null)
+        {
+            Debug.LogWarning("Assets/Resources/KimchiBoss.png를 찾지 못해 기본 김치 보스 이미지를 사용합니다.");
+            bossSprite = CreateKimchiMonsterSprite();
+        }
         bossRenderer.sprite = bossSprite;
         bossRenderer.sortingOrder = 32;
         bossBaseColor = Color.white;
