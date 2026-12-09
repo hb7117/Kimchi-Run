@@ -661,7 +661,7 @@ public class GameAudio : MonoBehaviour
         IsMainMenuActive = false;
         if (menuPreview != null)
         {
-            menuPreview.EndPreview();
+            menuPreview.EndPreview(true);
             Destroy(menuPreview);
             menuPreview = null;
         }
