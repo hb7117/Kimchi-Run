@@ -90,6 +90,21 @@ public class GameAudio : MonoBehaviour
             instance.sfxSource.PlayOneShot(instance.obstacleSmashClip, 1f);
     }
 
+    public static void SetGameplayPaused(bool paused)
+    {
+        if (instance == null) return;
+        if (instance.musicSource != null)
+        {
+            if (paused) instance.musicSource.Pause();
+            else instance.musicSource.UnPause();
+        }
+        if (instance.sfxSource != null)
+        {
+            if (paused) instance.sfxSource.Pause();
+            else instance.sfxSource.UnPause();
+        }
+    }
+
     void Awake()
     {
         if (instance != null && instance != this)
