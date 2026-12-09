@@ -421,20 +421,21 @@ public class GameAudio : MonoBehaviour
 
             FoodCounter counter = FindFirstObjectByType<FoodCounter>();
             Sprite[] sprites = counter != null
-                ? new Sprite[] { counter.baechuSprite, counter.garlicSprite, counter.gochuSprite }
-                : new Sprite[3];
-            string[] names = { "배추", "마늘", "고추" };
+                ? new Sprite[] { counter.baechuSprite, counter.garlicSprite, counter.gochuSprite, counter.goldBaechuSprite }
+                : new Sprite[4];
+            string[] names = { "배추", "마늘", "고추", "황금 배추" };
             string[] descriptions = {
                 "배추를 획득하면 음식 수가 증가합니다.",
                 "마늘을 획득하면 음식 수가 증가합니다.",
-                "고추를 획득하면 음식 수가 증가합니다."
+                "고추를 획득하면 음식 수가 증가합니다.",
+                "세 가지 음식을 각각 3개씩 모으면 등장합니다. 7초 동안 커져 장애물을 파괴합니다."
             };
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 4; i++)
             {
                 GameObject row = CreatePanelImage(content, names[i] + " Item Row",
                     new Color(0.025f, 0.065f, 0.075f, 0.9f),
-                    new Vector2(0.5f, 0.56f - i * 0.19f), new Vector2(760f, 90f));
+                    new Vector2(0.5f, 0.60f - i * 0.17f), new Vector2(760f, 76f));
                 if (sprites[i] != null)
                 {
                     GameObject iconObject = new GameObject("Item Icon");
@@ -459,11 +460,6 @@ public class GameAudio : MonoBehaviour
                     new Vector2(112f, 0f));
             }
 
-            CreatePanelText(content,
-                "황금 배추: 배추·마늘·고추를 각각 3개 모으면 7초 동안 커지며 장애물을 파괴합니다!",
-                font, 18, new Color(1f, 0.83f, 0.28f),
-                new Vector2(0.5f, 0.035f), new Vector2(760f, 38f),
-                TextAnchor.MiddleLeft, new Vector2(24f, 0f));
         }
 
         string[] tabNames = { "01  GAME INFO", "02  CONTROLS", "03  ITEMS" };
