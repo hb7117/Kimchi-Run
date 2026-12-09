@@ -394,12 +394,12 @@ public class GameAudio : MonoBehaviour
         if (selectedInfoTab == 0)
         {
             CreatePanelText(content, "김치런에 오신 것을 환영합니다!", font, 31, Color.white,
-                new Vector2(0.5f, 0.69f), new Vector2(740f, 58f), TextAnchor.MiddleLeft,
+                new Vector2(0.5f, 0.74f), new Vector2(740f, 54f), TextAnchor.MiddleLeft,
                 new Vector2(34f, 0f));
             CreatePanelText(content,
                 "김치런은 장애물을 피하며 음식을 모으는 러닝 게임입니다.\n\n앞에서 다가오는 장애물을 점프로 피하고 배추, 마늘, 고추를 모아 보세요.\n\n생명은 총 5개이며 장애물에 부딪히면 1개가 줄어듭니다.\n\n생명을 모두 잃지 않도록 조심하며 최대한 멀리 달려 보세요!",
                 font, 23, new Color(0.88f, 0.93f, 0.92f),
-                new Vector2(0.5f, 0.40f), new Vector2(740f, 300f), TextAnchor.UpperLeft,
+                new Vector2(0.5f, 0.34f), new Vector2(740f, 280f), TextAnchor.UpperLeft,
                 new Vector2(34f, 0f));
         }
         else if (selectedInfoTab == 1)
@@ -410,7 +410,7 @@ public class GameAudio : MonoBehaviour
             CreatePanelText(content,
                 "스페이스바를 누르면 점프합니다.\n\n공중에서 한 번 더 누르면 2단 점프를 할 수 있습니다.\n\n장애물의 높이와 간격을 살펴 타이밍에 맞춰 점프하세요.\n\n연속으로 점프해 위험한 장애물을 피해 보세요!",
                 font, 25, new Color(0.88f, 0.93f, 0.92f),
-                new Vector2(0.5f, 0.40f), new Vector2(740f, 300f), TextAnchor.UpperLeft,
+                new Vector2(0.5f, 0.34f), new Vector2(740f, 280f), TextAnchor.UpperLeft,
                 new Vector2(34f, 0f));
         }
         else
@@ -434,7 +434,7 @@ public class GameAudio : MonoBehaviour
             {
                 GameObject row = CreatePanelImage(content, names[i] + " Item Row",
                     new Color(0.025f, 0.065f, 0.075f, 0.9f),
-                    new Vector2(0.5f, 0.60f - i * 0.22f), new Vector2(760f, 104f));
+                    new Vector2(0.5f, 0.56f - i * 0.19f), new Vector2(760f, 90f));
                 if (sprites[i] != null)
                 {
                     GameObject iconObject = new GameObject("Item Icon");
@@ -450,19 +450,19 @@ public class GameAudio : MonoBehaviour
                     iconRect.sizeDelta = new Vector2(76f, 76f);
                 }
                 CreatePanelText(row.transform, names[i], font, 25,
-                    new Color(0.55f, 1f, 0.52f), new Vector2(0f, 0.68f),
-                    new Vector2(600f, 42f), TextAnchor.MiddleLeft,
+                    new Color(0.55f, 1f, 0.52f), new Vector2(0f, 0.75f),
+                    new Vector2(600f, 38f), TextAnchor.MiddleLeft,
                     new Vector2(112f, 0f));
-                CreatePanelText(row.transform, descriptions[i], font, 17,
-                    new Color(0.86f, 0.92f, 0.9f), new Vector2(0f, 0.30f),
-                    new Vector2(600f, 44f), TextAnchor.MiddleLeft,
+                CreatePanelText(row.transform, descriptions[i], font, 16,
+                    new Color(0.86f, 0.92f, 0.9f), new Vector2(0f, 0.25f),
+                    new Vector2(600f, 38f), TextAnchor.MiddleLeft,
                     new Vector2(112f, 0f));
             }
 
             CreatePanelText(content,
                 "황금 배추: 배추·마늘·고추를 각각 3개 모으면 7초 동안 커지며 장애물을 파괴합니다!",
                 font, 18, new Color(1f, 0.83f, 0.28f),
-                new Vector2(0.5f, 0.045f), new Vector2(760f, 54f),
+                new Vector2(0.5f, 0.035f), new Vector2(760f, 38f),
                 TextAnchor.MiddleLeft, new Vector2(24f, 0f));
         }
 
