@@ -34,6 +34,8 @@ public class KimchiBossEvent : MonoBehaviour
     private Text bannerText;
     private Sprite projectileSprite;
     private Sprite bossSprite;
+    // True only when the boss sprite was created at runtime; Resources.Load assets must not be destroyed.
+    private bool bossSpriteIsRuntimeGenerated;
     private Color bossBaseColor = Color.white;
 
     void Awake()
@@ -240,14 +242,26 @@ public class KimchiBossEvent : MonoBehaviour
         }
         if (bossObject != null) Destroy(bossObject);
         if (uiObject != null) Destroy(uiObject);
-        if (projectileSprite != null) Destroy(projectileSprite);
-        if (bossSprite != null) Destroy(bossSprite.texture);
+        if (projectileSprite != null)
+        {
+            Texture2D projectileTexture = projectileSprite.texture;
+            Destroy(projectileSprite);
+            if (projectileTexture != null) Destroy(projectileTexture);
+        }
+        // A sprite loaded from Resources belongs to the project. Only clean up our generated fallback.
+        if (bossSpriteIsRuntimeGenerated && bossSprite != null)
+        {
+            Texture2D generatedBossTexture = bossSprite.texture;
+            Destroy(bossSprite);
+            if (generatedBossTexture != null) Destroy(generatedBossTexture);
+        }
         skyObject = null;
         skySprite = null;
         bossObject = null;
         uiObject = null;
         projectileSprite = null;
         bossSprite = null;
+        bossSpriteIsRuntimeGenerated = false;
         ending = false;
     }
 
@@ -421,10 +435,12 @@ public class KimchiBossEvent : MonoBehaviour
         bossObject.transform.localScale = Vector3.one * 3.45f;
         bossRenderer = bossObject.AddComponent<SpriteRenderer>();
         bossSprite = Resources.Load<Sprite>("KimchiBoss");
+        bossSpriteIsRuntimeGenerated = false;
         if (bossSprite == null)
         {
             Debug.LogWarning("Assets/Resources/KimchiBoss.png를 찾지 못해 기본 김치 보스 이미지를 사용합니다.");
             bossSprite = CreateKimchiMonsterSprite();
+            bossSpriteIsRuntimeGenerated = true;
         }
         bossRenderer.sprite = bossSprite;
         bossRenderer.sortingOrder = 32;
