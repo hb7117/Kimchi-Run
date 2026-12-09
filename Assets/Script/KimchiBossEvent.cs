@@ -106,21 +106,31 @@ public class KimchiBossEvent : MonoBehaviour
         Vector3 runStartPosition = originalPlayerPosition;
         Vector3 runStartScale = originalPlayerScale;
 
-        // At the tenth ingredient, clearly lift and enlarge the runner before the white transition.
+        // On the tenth ingredient, rise from the running ground level toward the upper sky
+        // while continuously growing. The white flash begins only after this full ascent.
         float elapsed = 0f;
-        const float runLiftDuration = 0.9f;
-        const float runLiftHeight = 1.55f;
-        const float runGrowScale = 1.8f;
+        const float runLiftDuration = 1.65f;
+        const float runGrowScale = 2.15f;
+        Vector3 runLiftTarget = runStartPosition + Vector3.up * 4.5f;
+        Camera ascentCamera = Camera.main;
+        if (ascentCamera != null)
+        {
+            Vector3 upperSkyPoint = ascentCamera.ViewportToWorldPoint(
+                new Vector3(0.23f, 0.82f, Mathf.Abs(ascentCamera.transform.position.z)));
+            runLiftTarget.y = Mathf.Max(runStartPosition.y + 2f, upperSkyPoint.y);
+            runLiftTarget.z = runStartPosition.z;
+        }
+
         while (elapsed < runLiftDuration)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / runLiftDuration));
-            transform.position = runStartPosition + Vector3.up * Mathf.Lerp(0f, runLiftHeight, t);
+            transform.position = Vector3.Lerp(runStartPosition, runLiftTarget, t);
             transform.localScale = Vector3.Lerp(runStartScale, runStartScale * runGrowScale, t);
             yield return null;
         }
 
-        transform.position = runStartPosition + Vector3.up * runLiftHeight;
+        transform.position = runLiftTarget;
         transform.localScale = runStartScale * runGrowScale;
 
         // Only after the growth-and-rise animation finishes, turn the entire screen white.
