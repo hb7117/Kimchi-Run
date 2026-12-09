@@ -531,6 +531,32 @@ public class GameAudio : MonoBehaviour
         trigger.triggers.Add(hoverEntry);
     }
 
+    public static Sprite CreateRedMenuButtonBackground(Sprite source)
+    {
+        Sprite cleaned = CreateMenuButtonBackground(source);
+        if (cleaned == null || !cleaned.texture.isReadable) return cleaned;
+
+        Texture2D sourceTexture = cleaned.texture;
+        Color32[] pixels = sourceTexture.GetPixels32();
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            Color32 pixel = pixels[i];
+            byte gray = (byte)Mathf.RoundToInt(
+                pixel.r * 0.299f + pixel.g * 0.587f + pixel.b * 0.114f);
+            pixels[i] = new Color32(gray, gray, gray, pixel.a);
+        }
+
+        Texture2D redTexture = new Texture2D(
+            sourceTexture.width, sourceTexture.height, TextureFormat.RGBA32, false);
+        redTexture.name = "Restart Button - Red Tint Base";
+        redTexture.filterMode = sourceTexture.filterMode;
+        redTexture.SetPixels32(pixels);
+        redTexture.Apply();
+
+        return Sprite.Create(redTexture, new Rect(0, 0, redTexture.width, redTexture.height),
+            cleaned.pivot, cleaned.pixelsPerUnit);
+    }
+
     public static void PlayButtonHoverSfx()
     {
         if (instance != null) instance.PlayButtonHover();
