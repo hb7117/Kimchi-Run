@@ -174,7 +174,7 @@ public class LifeSystem : MonoBehaviour
         MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
         if (logoAsset != null && logoAsset.menuButtonSprite != null)
         {
-            buttonImage.sprite = GameAudio.CreateMenuButtonBackground(logoAsset.menuButtonSprite);
+            buttonImage.sprite = GameAudio.CreateRedMenuButtonBackground(logoAsset.menuButtonSprite);
             buttonImage.preserveAspect = true;
         }
         buttonImage.color = new Color(1f, 0.32f, 0.27f, 1f);
