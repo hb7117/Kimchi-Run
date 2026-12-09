@@ -1026,6 +1026,7 @@ MonoBehaviour:
   baechuSprite: {fileID: -2925002341216333216, guid: d45f7a3ddead145c8832a4e4a76d7153, type: 3}
   garlicSprite: {fileID: -8944997348610683000, guid: dd148cb6d07b74301ab033f7cb9df4b2, type: 3}
   gochuSprite: {fileID: 49480121399713621, guid: 67ea1ec0b4373492dbe41dbfcac293a7, type: 3}
+  goldBaechuSprite: {fileID: 2834632176032406068, guid: 9b345a897aa3843949d636af1b22f235, type: 3}
 --- !u!114 &2118016210
 MonoBehaviour:
   m_ObjectHideFlags: 0
