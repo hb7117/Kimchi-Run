@@ -18,6 +18,7 @@ public class GameAudio : MonoBehaviour
     private AudioClip damageClip;
     private AudioClip jumpClip;
     private AudioClip pickupClip;
+    private AudioClip healthPickupClip;
     private AudioClip gameplayMusicClip;
     private AudioClip buttonHoverClip;
     private AudioClip buttonClickClip;
@@ -55,6 +56,12 @@ public class GameAudio : MonoBehaviour
             instance.sfxSource.PlayOneShot(instance.pickupClip, 0.8f);
     }
 
+    public static void PlayHealthPickup()
+    {
+        if (instance != null && instance.sfxSource != null && instance.healthPickupClip != null)
+            instance.sfxSource.PlayOneShot(instance.healthPickupClip, 0.9f);
+    }
+
     void Awake()
     {
         if (instance != null && instance != this)
@@ -81,6 +88,7 @@ public class GameAudio : MonoBehaviour
         damageClip = CreateDamageClip();
         jumpClip = CreateJumpClip();
         pickupClip = CreatePickupClip();
+        healthPickupClip = CreateHealthPickupClip();
         buttonHoverClip = CreateUiTone(760f, 0.055f, 0.16f, "Button Hover");
         buttonClickClip = CreateButtonClickClip();
         musicSource.clip = CreateBackgroundMusic();
@@ -709,6 +717,41 @@ public class GameAudio : MonoBehaviour
     void QuitGame()
     {
         Application.Quit();
+    }
+
+    AudioClip CreateHealthPickupClip()
+    {
+        const int sampleRate = 44100;
+        const float duration = 0.42f;
+        int count = Mathf.CeilToInt(sampleRate * duration);
+        float[] samples = new float[count];
+
+        // A warm restorative shimmer, distinct from the short two-note food pickup chime.
+        float[] notes = { 523.25f, 659.25f, 783.99f };
+        float[] starts = { 0f, 0.105f, 0.21f };
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)sampleRate;
+            float mix = 0f;
+            for (int n = 0; n < notes.Length; n++)
+            {
+                float localTime = t - starts[n];
+                if (localTime < 0f) continue;
+                float envelope = Mathf.Exp(-localTime * 8.5f) *
+                                 Mathf.Clamp01(localTime / 0.012f);
+                float fundamental = Mathf.Sin(2f * Mathf.PI * notes[n] * localTime);
+                float harmonic = Mathf.Sin(2f * Mathf.PI * notes[n] * 2f * localTime) * 0.16f;
+                mix += (fundamental + harmonic) * envelope * 0.28f;
+            }
+
+            float shimmer = Mathf.Sin(2f * Mathf.PI * 1568f * t) *
+                            Mathf.Exp(-t * 7f) * 0.055f;
+            samples[i] = (mix + shimmer) * 0.72f;
+        }
+
+        AudioClip clip = AudioClip.Create("Health Pickup - Restorative Chime", count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     AudioClip CreatePickupClip()
