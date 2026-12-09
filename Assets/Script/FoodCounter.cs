@@ -8,6 +8,7 @@ public class FoodCounter : MonoBehaviour
     public Sprite baechuSprite;
     public Sprite garlicSprite;
     public Sprite gochuSprite;
+    public Sprite goldBaechuSprite;
 
     private int baechuCount;
     private int garlicCount;
