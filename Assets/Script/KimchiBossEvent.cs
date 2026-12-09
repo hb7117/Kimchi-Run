@@ -154,6 +154,13 @@ public class KimchiBossEvent : MonoBehaviour
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / descendDuration));
             transform.position = Vector3.Lerp(startPosition, endPosition, t);
             transform.localScale = Vector3.Lerp(startScale, originalPlayerScale, t);
+            // Let the sky and descending player reappear through the fading white flash.
+            if (transitionOverlay != null)
+            {
+                Color color = Color.white;
+                color.a = Mathf.Lerp(1f, 0.16f, t);
+                transitionOverlay.color = color;
+            }
             yield return null;
         }
 
@@ -506,9 +513,9 @@ public class KimchiBossEvent : MonoBehaviour
         if (gaugeFill != null)
         {
             gaugeFill.fillAmount = survivalGauge / 100f;
-            gaugeFill.color = survivalGauge >= 50f
-                ? new Color(0.26f, 0.92f, 0.46f, 1f)
-                : new Color(1f, 0.19f, 0.16f, 1f);
+            gaugeFill.color = survivalGauge > 50f
+                ? new Color(1f, 0.19f, 0.16f, 1f)
+                : new Color(0.26f, 0.92f, 0.46f, 1f);
         }
         if (bossHealthText != null)
             bossHealthText.text = "BOSS HP  " + bossHitsRemaining + " / " + Mathf.Max(8, hitsToDefeat);
