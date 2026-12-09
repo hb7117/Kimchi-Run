@@ -10,6 +10,8 @@ public class Player : MonoBehaviour
     [Header("References")]
     public Rigidbody2D PlayerRigidBody;
     public Animator PlayerAnimator;
+    [Header("Boss Battle Background")]
+    public Sprite bossBattleSkySprite;
 
     [Header("Hit Effect")]
     public int hitParticleCount = 38;
@@ -29,6 +31,23 @@ public class Player : MonoBehaviour
     private ParticleSystem goldAuraParticles;
     private Coroutine cameraShakeRoutine;
     private float jumpInputBlockedUntil;
+
+    public void CancelGoldPowerForBossBattle()
+    {
+        if (goldPowerRoutine != null)
+        {
+            StopCoroutine(goldPowerRoutine);
+            goldPowerRoutine = null;
+        }
+        goldPowerActive = false;
+        transform.localScale = originalScale;
+        if (goldAuraParticles != null)
+        {
+            ParticleSystem.EmissionModule auraEmission = goldAuraParticles.emission;
+            auraEmission.enabled = false;
+            goldAuraParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+    }
 
     public void BlockJumpFor(float duration)
     {
