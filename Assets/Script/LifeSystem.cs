@@ -389,6 +389,49 @@ public class LifeSystem : MonoBehaviour
         }
         AddRestartButtonSounds(button);
         button.onClick.AddListener(RestartGame);
+
+        // Main menu button below restart.
+        GameObject menuButtonObject = new GameObject("Main Menu Button");
+        menuButtonObject.transform.SetParent(panel.transform, false);
+        Image menuButtonImage = menuButtonObject.AddComponent<Image>();
+        Sprite menuButtonSource = GameAudio.RestartButtonSprite;
+        if (menuButtonSource == null)
+        {
+            MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
+            if (logoAsset != null) menuButtonSource = logoAsset.menuButtonSprite;
+        }
+
+        if (menuButtonSource != null)
+        {
+            menuButtonImage.sprite = GameAudio.CreateMenuButtonBackground(menuButtonSource);
+            menuButtonImage.type = Image.Type.Simple;
+            menuButtonImage.preserveAspect = true;
+        }
+        menuButtonImage.color = Color.white;
+
+        Button menuButton = menuButtonObject.AddComponent<Button>();
+        menuButton.targetGraphic = menuButtonImage;
+        menuButton.transition = Selectable.Transition.ColorTint;
+        ColorBlock menuColors = menuButton.colors;
+        menuColors.normalColor = Color.white;
+        menuColors.highlightedColor = new Color(0.82f, 1f, 0.75f, 1f);
+        menuColors.pressedColor = new Color(0.48f, 0.7f, 0.43f, 1f);
+        menuColors.fadeDuration = 0.08f;
+        menuButton.colors = menuColors;
+
+        RectTransform menuButtonRect = menuButtonObject.GetComponent<RectTransform>();
+        menuButtonRect.anchorMin = new Vector2(0.5f, 0.24f);
+        menuButtonRect.anchorMax = new Vector2(0.5f, 0.24f);
+        menuButtonRect.sizeDelta = new Vector2(430f, 96f);
+        menuButtonRect.anchoredPosition = Vector2.zero;
+
+        GameObject menuLabelObject = CreateText(menuButtonObject.transform, "MAIN MENU", font, 34,
+            new Vector2(0.5f, 0.5f), new Vector2(410f, 82f));
+        Text menuLabel = menuLabelObject.GetComponent<Text>();
+        menuLabel.color = Color.black;
+        menuLabel.rectTransform.anchoredPosition = new Vector2(0f, 5f);
+        AddRestartButtonSounds(menuButton);
+        menuButton.onClick.AddListener(ReturnToMainMenu);
     }
 
     GameObject CreateText(Transform parent, string value, Font font, int fontSize,
