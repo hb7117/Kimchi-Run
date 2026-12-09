@@ -126,8 +126,7 @@ public class GameAudio : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         menuCanvas.AddComponent<GraphicRaycaster>();
 
-        Font font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         GameObject backdrop = new GameObject("Main Menu Backdrop");
         backdrop.transform.SetParent(menuCanvas.transform, false);
