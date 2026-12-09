@@ -165,8 +165,17 @@ public class LifeSystem : MonoBehaviour
         panelRect.offsetMin = Vector2.zero;
         panelRect.offsetMax = Vector2.zero;
 
-        CreateText(panel.transform, "GAME OVER", font, 86,
-            new Vector2(0.5f, 0.58f), new Vector2(800, 140));
+        GameObject gameOverTitle = CreateText(panel.transform, "GAME OVER", font, 100,
+            new Vector2(0.5f, 0.58f), new Vector2(1000, 170));
+        Text gameOverLabel = gameOverTitle.GetComponent<Text>();
+        gameOverLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
+        gameOverLabel.fontStyle = FontStyle.Bold;
+        Outline titleOutline = gameOverTitle.AddComponent<Outline>();
+        titleOutline.effectColor = new Color(0.015f, 0.08f, 0.045f, 1f);
+        titleOutline.effectDistance = new Vector2(5f, -5f);
+        Shadow titleShadow = gameOverTitle.AddComponent<Shadow>();
+        titleShadow.effectColor = new Color(0f, 0f, 0f, 0.75f);
+        titleShadow.effectDistance = new Vector2(8f, -8f);
 
         GameObject buttonObject = new GameObject("Restart Button");
         buttonObject.transform.SetParent(panel.transform, false);
