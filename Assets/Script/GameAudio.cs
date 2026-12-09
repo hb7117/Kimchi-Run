@@ -17,6 +17,7 @@ public class GameAudio : MonoBehaviour
     private AudioSource sfxSource;
     private AudioClip damageClip;
     private AudioClip jumpClip;
+    private AudioClip pickupClip;
     private AudioClip gameplayMusicClip;
     private AudioClip buttonHoverClip;
     private AudioClip buttonClickClip;
@@ -48,6 +49,12 @@ public class GameAudio : MonoBehaviour
             instance.sfxSource.PlayOneShot(instance.jumpClip, 0.7f);
     }
 
+    public static void PlayPickup()
+    {
+        if (instance != null && instance.sfxSource != null && instance.pickupClip != null)
+            instance.sfxSource.PlayOneShot(instance.pickupClip, 0.8f);
+    }
+
     void Awake()
     {
         if (instance != null && instance != this)
@@ -73,6 +80,7 @@ public class GameAudio : MonoBehaviour
 
         damageClip = CreateDamageClip();
         jumpClip = CreateJumpClip();
+        pickupClip = CreatePickupClip();
         buttonHoverClip = CreateUiTone(760f, 0.055f, 0.16f, "Button Hover");
         buttonClickClip = CreateButtonClickClip();
         musicSource.clip = CreateBackgroundMusic();
@@ -701,6 +709,31 @@ public class GameAudio : MonoBehaviour
     void QuitGame()
     {
         Application.Quit();
+    }
+
+    AudioClip CreatePickupClip()
+    {
+        const int sampleRate = 44100;
+        const float duration = 0.24f;
+        int count = Mathf.CeilToInt(sampleRate * duration);
+        float[] samples = new float[count];
+
+        // Bright two-note collection chime with a short sparkling tail.
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)sampleRate;
+            float firstEnvelope = Mathf.Exp(-t * 24f);
+            float secondTime = Mathf.Max(0f, t - 0.075f);
+            float secondEnvelope = t >= 0.075f ? Mathf.Exp(-secondTime * 31f) : 0f;
+            float first = Mathf.Sin(2f * Mathf.PI * 880f * t) * firstEnvelope;
+            float second = Mathf.Sin(2f * Mathf.PI * 1175f * secondTime) * secondEnvelope;
+            float sparkle = Mathf.Sin(2f * Mathf.PI * 1760f * t) * Mathf.Exp(-t * 42f) * 0.12f;
+            samples[i] = (first * 0.38f + second * 0.42f + sparkle) * 0.62f;
+        }
+
+        AudioClip clip = AudioClip.Create("Item Pickup - Bright Chime", count, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     AudioClip CreateJumpClip()
