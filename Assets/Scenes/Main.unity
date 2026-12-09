@@ -692,6 +692,7 @@ MonoBehaviour:
   JumpForce: 15
   PlayerRigidBody: {fileID: 1343251922}
   PlayerAnimator: {fileID: 1343251919}
+  bossBattleSkySprite: {fileID: 3836954968553550457, guid: 6638a376a907f4c2787166c8b48be3a7, type: 3}
 --- !u!114 &1343251925
 MonoBehaviour:
   m_ObjectHideFlags: 0
