@@ -120,7 +120,7 @@ public class LifeSystem : MonoBehaviour
         backdropRect.offsetMax = Vector2.zero;
 
         GameObject title = CreateText(backdrop.transform, "PAUSED", font, 100,
-            new Vector2(0.5f, 0.65f), new Vector2(900f, 150f));
+            new Vector2(0.5f, 0.72f), new Vector2(900f, 150f));
         Text titleLabel = title.GetComponent<Text>();
         titleLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
         Outline titleOutline = title.AddComponent<Outline>();
@@ -128,11 +128,11 @@ public class LifeSystem : MonoBehaviour
         titleOutline.effectDistance = new Vector2(5f, -5f);
 
         CreatePauseButton(backdrop.transform, "RESUME", font,
-            new Vector2(0.5f, 0.45f), ResumeGame);
+            new Vector2(0.5f, 0.52f), ResumeGame);
         CreatePauseButton(backdrop.transform, "RESTART", font,
-            new Vector2(0.5f, 0.32f), RestartGame);
+            new Vector2(0.5f, 0.39f), RestartGame);
         CreatePauseButton(backdrop.transform, "MAIN MENU", font,
-            new Vector2(0.5f, 0.19f), ReturnToMainMenu);
+            new Vector2(0.5f, 0.26f), ReturnToMainMenu);
     }
 
     void CreatePauseButton(Transform parent, string label, Font font,
