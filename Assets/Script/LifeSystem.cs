@@ -13,6 +13,10 @@ public class LifeSystem : MonoBehaviour
     public Sprite heartOff;
     public float damageCooldown = 1f;
 
+    [Header("UI Font")]
+    public Font uiFont;
+    public static Font UIFont { get; private set; }
+
     [Header("Health Pickup")]
     public float firstPickupDelay = 10f;
     public float minPickupCooldown = 30f;
@@ -35,6 +39,7 @@ public class LifeSystem : MonoBehaviour
 
     void Awake()
     {
+        UIFont = uiFont;
         currentLives = maxLives;
         gameStartTime = Time.time;
         playerBody = GetComponent<Rigidbody2D>();
@@ -91,7 +96,7 @@ public class LifeSystem : MonoBehaviour
             eventSystemObject.AddComponent<InputSystemUIInputModule>();
         }
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = (uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
         pauseCanvas = new GameObject("Pause Menu Canvas");
         Canvas canvas = pauseCanvas.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -357,7 +362,7 @@ public class LifeSystem : MonoBehaviour
             eventSystemObject.AddComponent<InputSystemUIInputModule>();
         }
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = (uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
 
         GameObject panel = new GameObject("Game Over Panel");
         panel.transform.SetParent(canvasObject.transform, false);
@@ -574,7 +579,7 @@ public class LifeSystem : MonoBehaviour
         GameObject timerObject = new GameObject("Play Time");
         timerObject.transform.SetParent(canvasObject.transform, false);
         playTimeText = timerObject.AddComponent<Text>();
-        playTimeText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        playTimeText.font = (uiFont != null ? uiFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
         playTimeText.fontSize = 38;
         playTimeText.fontStyle = FontStyle.Bold;
         playTimeText.alignment = TextAnchor.MiddleCenter;
