@@ -162,6 +162,16 @@ public class GameAudio : MonoBehaviour
             ShowMainMenu();
     }
 
+    void Update()
+    {
+        if (musicSource == null || IsMainMenuActive) return;
+
+        // 게임 난이도 단계가 30초마다 오를 때마다 BGM도 조금씩 빨라집니다.
+        // 너무 빠르게 들리지 않도록 최대 1.5배속으로 제한합니다.
+        int difficultyLevel = Mover.DifficultyLevel;
+        musicSource.pitch = Mathf.Min(1f + difficultyLevel * 0.1f, 1.5f);
+    }
+
     void OnDestroy()
     {
         if (instance == this)
@@ -184,6 +194,7 @@ public class GameAudio : MonoBehaviour
         musicSource.Stop();
         if (scene.name == "Main")
         {
+            musicSource.pitch = 1f;
             musicSource.clip = gameplayMusicClip;
             musicSource.volume = musicVolume * 0.85f;
             musicSource.Play();
@@ -209,6 +220,7 @@ public class GameAudio : MonoBehaviour
         IsMainMenuActive = true;
         menuPreview = gameObject.AddComponent<MainMenuPreview>();
         menuPreview.BeginPreview();
+        musicSource.pitch = 1f;
         musicSource.volume = musicVolume;
         if (!musicSource.isPlaying) musicSource.Play();
 
