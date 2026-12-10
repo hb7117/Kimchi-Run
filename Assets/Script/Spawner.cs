@@ -63,7 +63,8 @@ public class Spawner : MonoBehaviour
     {
         if (!objectToSpawn.CompareTag("Hazard")) return false;
 
-        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.8f, 1.5f), 0f);
+        // Keep hazards apart even after their colliders begin moving toward each other.
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(2.6f, 2.0f), 0f);
         foreach (Collider2D hit in nearby)
         {
             if (hit != null && hit.transform.root.CompareTag("Hazard"))
@@ -75,7 +76,7 @@ public class Spawner : MonoBehaviour
 
     bool HasPickupAtSpawnPoint(Vector3 position)
     {
-        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.8f), 0f);
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(2.6f, 2.0f), 0f);
         foreach (Collider2D hit in nearby)
         {
             if (hit == null) continue;
