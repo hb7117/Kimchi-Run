@@ -521,9 +521,9 @@ public class LifeSystem : MonoBehaviour
         menuButton.onClick.AddListener(ReturnToMainMenu);
 
         // Bottom-left: reset the saved best time. Bottom-right: quit the game.
-        Button resetRecordButton = CreateGameOverSideButton(panel.transform, "기록 초기화", font,
+        Button resetRecordButton = CreateGameOverSideButton(panel.transform, "RESET RECORD", font,
             new Vector2(0.22f, 0.075f), () => ResetBestTime(bestTimeLabel, recordObject));
-        Button quitButton = CreateGameOverSideButton(panel.transform, "나가기", font,
+        Button quitButton = CreateGameOverSideButton(panel.transform, "QUIT GAME", font,
             new Vector2(0.78f, 0.075f), QuitGame);
 
         // Prevent the final gameplay click from activating a button under the centered cursor.
