@@ -542,15 +542,15 @@ public class KimchiBossEvent : MonoBehaviour
         fillObject.transform.SetParent(trackObject.transform, false);
         gaugeFill = fillObject.AddComponent<Image>();
         gaugeFill.color = new Color(0.26f, 0.92f, 0.46f, 1f);
-        gaugeFill.type = Image.Type.Filled;
-        gaugeFill.fillMethod = Image.FillMethod.Horizontal;
-        gaugeFill.fillOrigin = (int)Image.OriginHorizontal.Left;
-        gaugeFill.fillAmount = 1f;
+        // Use a left-anchored width bar instead of Image.fillAmount so the shrinking
+        // edge is always visibly moving, regardless of sprite/image fill settings.
+        gaugeFill.type = Image.Type.Simple;
         RectTransform fillRect = gaugeFill.rectTransform;
-        fillRect.anchorMin = Vector2.zero;
-        fillRect.anchorMax = Vector2.one;
-        fillRect.offsetMin = new Vector2(3f, 3f);
-        fillRect.offsetMax = new Vector2(-3f, -3f);
+        fillRect.anchorMin = new Vector2(0f, 0f);
+        fillRect.anchorMax = new Vector2(0f, 1f);
+        fillRect.pivot = new Vector2(0f, 0.5f);
+        fillRect.anchoredPosition = new Vector2(3f, 0f);
+        fillRect.sizeDelta = new Vector2(307f, -6f);
 
         // A fixed center marker divides the power gauge into safe (green) and danger (red).
         GameObject markerObject = new GameObject("Kimchi Power Center Marker");
@@ -614,7 +614,8 @@ public class KimchiBossEvent : MonoBehaviour
             // Smoothly animate the visible bar toward the real gauge value.
             displayedSurvivalGauge = Mathf.MoveTowards(
                 displayedSurvivalGauge, survivalGauge, 90f * Time.deltaTime);
-            gaugeFill.fillAmount = displayedSurvivalGauge / 100f;
+            RectTransform fillRect = gaugeFill.rectTransform;
+            fillRect.sizeDelta = new Vector2(614f * (displayedSurvivalGauge / 100f), -6f);
             gaugeFill.color = displayedSurvivalGauge > 50f
                 ? new Color(1f, 0.19f, 0.16f, 1f)
                 : new Color(0.26f, 0.92f, 0.46f, 1f);
