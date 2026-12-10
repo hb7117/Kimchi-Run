@@ -34,6 +34,8 @@ public class LifeSystem : MonoBehaviour
     private GameObject activeHealthPickup;
     private Text playTimeText;
     private float gameStartTime;
+    private bool achievedNewRecord;
+    private const string BestPlayTimeKey = "KimchiRun_BestPlayTime";
     private bool isPaused;
     private GameObject pauseCanvas;
 
@@ -170,7 +172,7 @@ public class LifeSystem : MonoBehaviour
         rect.anchoredPosition = Vector2.zero;
 
         GameObject textObject = CreateText(buttonObject.transform, label, font, 34,
-            new Vector2(0.5f, 0.5f), new Vector2(410f, 82f));
+            new Vector2(0.5f, 0.5f), new Vector2(440f, 90f));
         Text buttonLabel = textObject.GetComponent<Text>();
         buttonLabel.color = Color.black;
         buttonLabel.rectTransform.anchoredPosition = new Vector2(0f, 5f);
@@ -253,7 +255,15 @@ public class LifeSystem : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
-        if (playTimeText != null) playTimeText.text = FormatPlayTime(Time.time - gameStartTime);
+        float finalPlayTime = Mathf.Max(0f, Time.time - gameStartTime);
+        float previousBest = PlayerPrefs.GetFloat(BestPlayTimeKey, 0f);
+        achievedNewRecord = finalPlayTime > previousBest;
+        if (achievedNewRecord)
+        {
+            PlayerPrefs.SetFloat(BestPlayTimeKey, finalPlayTime);
+            PlayerPrefs.Save();
+        }
+        if (playTimeText != null) playTimeText.text = FormatPlayTime(finalPlayTime);
         if (pickupRoutine != null) StopCoroutine(pickupRoutine);
         if (activeHealthPickup != null) Destroy(activeHealthPickup);
 
@@ -377,7 +387,7 @@ public class LifeSystem : MonoBehaviour
         panelRect.offsetMax = Vector2.zero;
 
         GameObject gameOverTitle = CreateText(panel.transform, "GAME OVER", font, 100,
-            new Vector2(0.5f, 0.58f), new Vector2(1000, 170));
+            new Vector2(0.5f, 0.64f), new Vector2(1000, 150));
         Text gameOverLabel = gameOverTitle.GetComponent<Text>();
         gameOverLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
         gameOverLabel.fontStyle = FontStyle.Bold;
@@ -390,12 +400,31 @@ public class LifeSystem : MonoBehaviour
 
         GameObject resultTimeObject = CreateText(panel.transform,
             "PLAY TIME  " + FormatPlayTime(Time.time - gameStartTime), font, 42,
-            new Vector2(0.5f, 0.48f), new Vector2(900, 90));
+            new Vector2(0.5f, 0.52f), new Vector2(900, 66));
         Text resultTimeLabel = resultTimeObject.GetComponent<Text>();
         resultTimeLabel.color = Color.white;
         Outline resultTimeOutline = resultTimeObject.AddComponent<Outline>();
         resultTimeOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
         resultTimeOutline.effectDistance = new Vector2(2f, -2f);
+
+        float bestPlayTime = PlayerPrefs.GetFloat(BestPlayTimeKey, 0f);
+        GameObject bestTimeObject = CreateText(panel.transform,
+            "BEST TIME  " + FormatPlayTime(bestPlayTime), font, 34,
+            new Vector2(0.5f, 0.445f), new Vector2(900f, 62f));
+        Text bestTimeLabel = bestTimeObject.GetComponent<Text>();
+        bestTimeLabel.color = new Color(1f, 0.83f, 0.35f, 1f);
+        Outline bestTimeOutline = bestTimeObject.AddComponent<Outline>();
+        bestTimeOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+        bestTimeOutline.effectDistance = new Vector2(2f, -2f);
+
+        if (achievedNewRecord)
+        {
+            GameObject recordObject = CreateText(panel.transform, "NEW RECORD!", font, 26,
+                new Vector2(0.5f, 0.395f), new Vector2(500f, 44f));
+            Text recordLabel = recordObject.GetComponent<Text>();
+            recordLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
+            AddTextOutline(recordObject);
+        }
 
         GameObject buttonObject = new GameObject("Restart Button");
         buttonObject.transform.SetParent(panel.transform, false);
@@ -430,12 +459,12 @@ public class LifeSystem : MonoBehaviour
         button.colors = buttonColors;
 
         RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(0.5f, 0.38f);
-        buttonRect.anchorMax = new Vector2(0.5f, 0.38f);
-        buttonRect.sizeDelta = new Vector2(430, 96);
+        buttonRect.anchorMin = new Vector2(0.5f, 0.315f);
+        buttonRect.anchorMax = new Vector2(0.5f, 0.315f);
+        buttonRect.sizeDelta = new Vector2(460, 104);
         buttonRect.anchoredPosition = Vector2.zero;
         CreateText(buttonObject.transform, "RESTART", font, 38,
-            new Vector2(0.5f, 0.5f), new Vector2(400, 82));
+            new Vector2(0.5f, 0.5f), new Vector2(440, 90));
         Text restartLabel = buttonObject.GetComponentInChildren<Text>();
         if (restartLabel != null)
         {
@@ -475,9 +504,9 @@ public class LifeSystem : MonoBehaviour
         menuButton.colors = menuColors;
 
         RectTransform menuButtonRect = menuButtonObject.GetComponent<RectTransform>();
-        menuButtonRect.anchorMin = new Vector2(0.5f, 0.24f);
-        menuButtonRect.anchorMax = new Vector2(0.5f, 0.24f);
-        menuButtonRect.sizeDelta = new Vector2(430f, 96f);
+        menuButtonRect.anchorMin = new Vector2(0.5f, 0.18f);
+        menuButtonRect.anchorMax = new Vector2(0.5f, 0.18f);
+        menuButtonRect.sizeDelta = new Vector2(460f, 104f);
         menuButtonRect.anchoredPosition = Vector2.zero;
 
         GameObject menuLabelObject = CreateText(menuButtonObject.transform, "MAIN MENU", font, 38,
