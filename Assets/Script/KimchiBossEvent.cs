@@ -263,8 +263,8 @@ public class KimchiBossEvent : MonoBehaviour
                 yield return null;
             }
         }
-        // Give the player one clear second after landing before any items or hazards return.
-        Mover.BlockSpawnsFor(1f);
+        // Give the player three clear seconds after landing before any items or hazards return.
+        Mover.BlockSpawnsFor(3f);
         FinishBattle();
         if (transitionCanvasObject != null) Destroy(transitionCanvasObject);
         transitionCanvasObject = null;
