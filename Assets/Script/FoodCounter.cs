@@ -199,7 +199,7 @@ public class FoodCounter : MonoBehaviour
         GameObject comboObject = new GameObject("Combo Display");
         comboObject.transform.SetParent(canvasObject.transform, false);
         comboText = comboObject.AddComponent<Text>();
-        comboText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        comboText.font = LifeSystem.UIFont != null ? LifeSystem.UIFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         comboText.fontSize = 54;
         comboText.fontStyle = FontStyle.Bold;
         comboText.alignment = TextAnchor.MiddleCenter;
@@ -219,7 +219,7 @@ public class FoodCounter : MonoBehaviour
         Sprite[] sprites = { baechuSprite, garlicSprite, gochuSprite };
         string[] labels = { "BAECHU", "GARLIC", "GOCHU" };
         countTexts = new Text[3];
-        Font counterFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font counterFont = LifeSystem.UIFont != null ? LifeSystem.UIFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         for (int i = 0; i < 3; i++)
         {
