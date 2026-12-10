@@ -709,6 +709,7 @@ MonoBehaviour:
   heartOn: {fileID: -5190086840121592426, guid: 40c93d82c846f4d5cb113d7bbce8d4dd, type: 3}
   heartOff: {fileID: 3054613455101831404, guid: f5857ce543b904a8a92530a664929e5b, type: 3}
   damageCooldown: 1
+  uiFont: {fileID: 12800000, guid: 516a79c4bd6dc4c1aa425d03a59d5069, type: 3}
 --- !u!1 &1876181347
 GameObject:
   m_ObjectHideFlags: 0
