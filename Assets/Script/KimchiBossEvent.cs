@@ -517,7 +517,7 @@ public class KimchiBossEvent : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         uiObject.AddComponent<GraphicRaycaster>();
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = LifeSystem.UIFont != null ? LifeSystem.UIFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         bannerText = CreateUIText(canvas.transform, "KIMCHI MONSTER!", font, 46,
             new Vector2(0.5f, 0.69f), new Vector2(900f, 72f));
         bannerText.color = new Color(1f, 0.94f, 0.72f, 1f);
