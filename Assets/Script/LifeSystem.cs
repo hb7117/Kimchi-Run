@@ -423,7 +423,9 @@ public class LifeSystem : MonoBehaviour
                 new Vector2(0.5f, 0.395f), new Vector2(500f, 44f));
             Text recordLabel = recordObject.GetComponent<Text>();
             recordLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
-            AddTextOutline(recordObject);
+            Outline recordOutline = recordObject.AddComponent<Outline>();
+            recordOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            recordOutline.effectDistance = new Vector2(2f, -2f);
         }
 
         GameObject buttonObject = new GameObject("Restart Button");
