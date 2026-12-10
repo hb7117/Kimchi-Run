@@ -75,7 +75,8 @@ public class KimchiBossEvent : MonoBehaviour
         IsBattleActive = true;
         ending = false;
         bossHitsRemaining = Mathf.Max(8, hitsToDefeat);
-        survivalGauge = 100f;
+        // Start halfway so holding Space visibly fills the gauge and releasing it drains it.
+        survivalGauge = 50f;
         floatTime = 0f;
         battleGameplayStarted = false;
 
