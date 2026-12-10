@@ -417,9 +417,10 @@ public class LifeSystem : MonoBehaviour
         bestTimeOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
         bestTimeOutline.effectDistance = new Vector2(2f, -2f);
 
+        GameObject recordObject = null;
         if (achievedNewRecord)
         {
-            GameObject recordObject = CreateText(panel.transform, "NEW RECORD!", font, 26,
+            recordObject = CreateText(panel.transform, "NEW RECORD!", font, 26,
                 new Vector2(0.5f, 0.535f), new Vector2(500f, 44f));
             Text recordLabel = recordObject.GetComponent<Text>();
             recordLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
@@ -519,18 +520,88 @@ public class LifeSystem : MonoBehaviour
         AddRestartButtonSounds(menuButton);
         menuButton.onClick.AddListener(ReturnToMainMenu);
 
+        // Bottom-left: reset the saved best time. Bottom-right: quit the game.
+        Button resetRecordButton = CreateGameOverSideButton(panel.transform, "기록 초기화", font,
+            new Vector2(0.22f, 0.075f), () => ResetBestTime(bestTimeLabel, recordObject));
+        Button quitButton = CreateGameOverSideButton(panel.transform, "나가기", font,
+            new Vector2(0.78f, 0.075f), QuitGame);
+
         // Prevent the final gameplay click from activating a button under the centered cursor.
         button.interactable = false;
         menuButton.interactable = false;
-        StartCoroutine(EnableGameOverButtonsAfterInputRelease(button, menuButton));
+        resetRecordButton.interactable = false;
+        quitButton.interactable = false;
+        StartCoroutine(EnableGameOverButtonsAfterInputRelease(button, menuButton, resetRecordButton, quitButton));
 
         // Fade the game-over panel in while the game remains frozen.
         StartCoroutine(FadeInGameOver(panelFade, 0.85f));
     }
 
-    IEnumerator EnableGameOverButtonsAfterInputRelease(Button restartButton, Button menuButton)
+    Button CreateGameOverSideButton(Transform parent, string label, Font font,
+        Vector2 anchor, UnityEngine.Events.UnityAction action)
     {
-        // Keep both buttons disabled briefly after game over.
+        GameObject buttonObject = new GameObject(label + " Button");
+        buttonObject.transform.SetParent(parent, false);
+        Image image = buttonObject.AddComponent<Image>();
+        Sprite source = GameAudio.RestartButtonSprite;
+        if (source == null)
+        {
+            MainMenuLogoAsset logoAsset = FindFirstObjectByType<MainMenuLogoAsset>();
+            if (logoAsset != null) source = logoAsset.menuButtonSprite;
+        }
+        if (source != null)
+        {
+            image.sprite = GameAudio.CreateRedMenuButtonBackground(source);
+            image.type = Image.Type.Simple;
+            image.preserveAspect = true;
+        }
+        image.color = Color.white;
+
+        Button button = buttonObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.transition = Selectable.Transition.ColorTint;
+        button.onClick.AddListener(action);
+        AddRestartButtonSounds(button);
+
+        RectTransform rect = buttonObject.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = new Vector2(300f, 78f);
+        rect.anchoredPosition = Vector2.zero;
+
+        GameObject labelObject = CreateText(buttonObject.transform, label, font, 27,
+            new Vector2(0.5f, 0.5f), new Vector2(290f, 70f));
+        Text labelText = labelObject.GetComponent<Text>();
+        labelText.color = Color.black;
+        labelText.rectTransform.anchoredPosition = new Vector2(0f, 3f);
+        return button;
+    }
+
+    void ResetBestTime(Text bestTimeLabel, GameObject recordObject)
+    {
+        PlayerPrefs.DeleteKey(BestPlayTimeKey);
+        PlayerPrefs.Save();
+        achievedNewRecord = false;
+        if (bestTimeLabel != null)
+            bestTimeLabel.text = "BEST TIME  " + FormatPlayTime(0f);
+        if (recordObject != null)
+            recordObject.SetActive(false);
+    }
+
+    void QuitGame()
+    {
+        Time.timeScale = 1f;
+        GameAudio.SetGameplayPaused(false);
+        Application.Quit();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
+    }
+
+    IEnumerator EnableGameOverButtonsAfterInputRelease(Button restartButton, Button menuButton,
+        Button resetRecordButton, Button quitButton)
+    {
+        // Keep all buttons disabled briefly after game over.
         yield return new WaitForSecondsRealtime(0.8f);
 
         // Do not accept the click that was held when the player died.
@@ -539,6 +610,8 @@ public class LifeSystem : MonoBehaviour
 
         if (restartButton != null) restartButton.interactable = true;
         if (menuButton != null) menuButton.interactable = true;
+        if (resetRecordButton != null) resetRecordButton.interactable = true;
+        if (quitButton != null) quitButton.interactable = true;
     }
 
     IEnumerator FadeInGameOver(CanvasGroup group, float duration)
