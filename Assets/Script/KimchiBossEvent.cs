@@ -28,6 +28,8 @@ public class KimchiBossEvent : MonoBehaviour
     private bool originalBodySimulation;
     private int originalSortingOrder;
     private int bossHitsRemaining;
+    private int completedBossBattles;
+    private float currentBossDifficultyMultiplier = 1f;
     private float survivalGauge;
     private float displayedSurvivalGauge;
     private float floatTime;
@@ -75,7 +77,10 @@ public class KimchiBossEvent : MonoBehaviour
 
         IsBattleActive = true;
         ending = false;
-        bossHitsRemaining = Mathf.Max(8, hitsToDefeat);
+        // Every new boss encounter doubles the difficulty of the previous one.
+        currentBossDifficultyMultiplier = Mathf.Pow(2f, completedBossBattles);
+        completedBossBattles++;
+        bossHitsRemaining = Mathf.CeilToInt(Mathf.Max(8, hitsToDefeat) * currentBossDifficultyMultiplier);
         // Start halfway so holding Space visibly fills the gauge and releasing it drains it.
         survivalGauge = 50f;
         displayedSurvivalGauge = survivalGauge;
@@ -323,9 +328,9 @@ public class KimchiBossEvent : MonoBehaviour
         if (!transitionInProgress)
         {
             if (Input.GetKey(KeyCode.Space))
-                survivalGauge = Mathf.Min(100f, survivalGauge + gaugeChargePerSecond * Time.deltaTime);
+                survivalGauge = Mathf.Min(100f, survivalGauge + (gaugeChargePerSecond / currentBossDifficultyMultiplier) * Time.deltaTime);
             else
-                survivalGauge = Mathf.Max(0f, survivalGauge - gaugeDrainPerSecond * Time.deltaTime);
+                survivalGauge = Mathf.Max(0f, survivalGauge - (gaugeDrainPerSecond * currentBossDifficultyMultiplier) * Time.deltaTime);
         }
         UpdateBossUI();
 
@@ -343,7 +348,7 @@ public class KimchiBossEvent : MonoBehaviour
         if (ending || bossObject == null) return;
 
         bossHitsRemaining--;
-        survivalGauge = Mathf.Min(100f, survivalGauge + gaugeGainPerHit);
+        survivalGauge = Mathf.Min(100f, survivalGauge + gaugeGainPerHit / currentBossDifficultyMultiplier);
         UpdateBossUI();
         StartCoroutine(ProjectileRoutine());
 
@@ -621,7 +626,7 @@ public class KimchiBossEvent : MonoBehaviour
                 : new Color(0.26f, 0.92f, 0.46f, 1f);
         }
         if (bossHealthText != null)
-            bossHealthText.text = "BOSS HP  " + bossHitsRemaining + " / " + Mathf.Max(8, hitsToDefeat);
+            bossHealthText.text = "BOSS HP  " + bossHitsRemaining + " / " + Mathf.CeilToInt(Mathf.Max(8, hitsToDefeat) * currentBossDifficultyMultiplier);
     }
 
     void CreateSkyBackdrop()
