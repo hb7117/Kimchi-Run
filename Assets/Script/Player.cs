@@ -29,6 +29,7 @@ public class Player : MonoBehaviour
     private bool goldPowerActive;
     private Coroutine goldPowerRoutine;
     private ParticleSystem goldAuraParticles;
+    private Transform goldAuraTransform;
     private Coroutine cameraShakeRoutine;
     private float jumpInputBlockedUntil;
 
@@ -60,6 +61,17 @@ public class Player : MonoBehaviour
         originalScale = transform.localScale;
         GameAudio.EnsureCreated();
         CreateGoldAura();
+    }
+
+    void LateUpdate()
+    {
+        // Counter the runner's temporary size changes so the gray aura stays attached
+        // just to the left of the character instead of scaling several times larger.
+        if (goldAuraTransform == null) return;
+        float scaleX = Mathf.Max(0.01f, Mathf.Abs(transform.lossyScale.x));
+        float scaleY = Mathf.Max(0.01f, Mathf.Abs(transform.lossyScale.y));
+        goldAuraTransform.localPosition = new Vector3(-0.72f / scaleX, 0.05f / scaleY, 0f);
+        goldAuraTransform.localScale = new Vector3(1f / scaleX, 1f / scaleY, 1f);
     }
 
     void Update()
@@ -273,8 +285,9 @@ public class Player : MonoBehaviour
 
     void CreateGoldAura()
     {
-        GameObject auraObject = new GameObject("Golden Power Aura");
+        GameObject auraObject = new GameObject("Gray Gold Power Aura");
         auraObject.transform.SetParent(transform, false);
+        goldAuraTransform = auraObject.transform;
         // Keep the aura visibly attached to the player's left side.
         auraObject.transform.localPosition = new Vector3(-0.72f, 0.05f, 0f);
         auraObject.transform.localRotation = Quaternion.identity;
