@@ -15,6 +15,8 @@ public class FoodSpawner : MonoBehaviour
     private static FoodSpawner instance;
     private GameObject activeGoldBaechu;
     private bool bossBattleActive;
+    private Coroutine foodBurstRoutine;
+    [SerializeField] private float burstItemSpacingDelay = 0.65f;
 
     void Awake()
     {
@@ -85,7 +87,14 @@ public class FoodSpawner : MonoBehaviour
         if (instance == null) return;
         instance.bossBattleActive = active;
         if (active)
+        {
             instance.CancelInvoke(nameof(SpawnFood));
+            if (instance.foodBurstRoutine != null)
+            {
+                instance.StopCoroutine(instance.foodBurstRoutine);
+                instance.foodBurstRoutine = null;
+            }
+        }
         else
             instance.ScheduleNextSpawn();
     }
@@ -101,46 +110,90 @@ public class FoodSpawner : MonoBehaviour
 
     void SpawnFood()
     {
-        if (bossBattleActive || Mover.GameplaySuspended)
-        {
-            if (!bossBattleActive) ScheduleNextSpawn();
-            return;
-        }
-        if (Mover.SpawnBlockRemaining > 0f)
+        if (bossBattleActive) return;
+        if (Mover.GameplaySuspended || Mover.SpawnBlockRemaining > 0f)
         {
             ScheduleNextSpawn();
             return;
         }
-        if (foodPrefabs != null && foodPrefabs.Length > 0)
+        if (foodPrefabs == null || foodPrefabs.Length == 0)
         {
-            GameObject foodPrefab = foodPrefabs[nextFoodIndex % foodPrefabs.Length];
-            nextFoodIndex++;
+            ScheduleNextSpawn();
+            return;
+        }
 
-            Vector3 position = transform.position;
-            bool clearPositionFound = false;
+        if (foodBurstRoutine == null)
+            foodBurstRoutine = StartCoroutine(SpawnFoodBurstRoutine());
+    }
 
-            // Try several heights so food never spawns inside a hazard.
-            for (int attempt = 0; attempt < 12; attempt++)
+    IEnumerator SpawnFoodBurstRoutine()
+    {
+        // Every wave contains two or three collectibles, placed one after another.
+        int burstCount = Random.Range(2, 4);
+        for (int i = 0; i < burstCount; i++)
+        {
+            if (bossBattleActive) break;
+
+            float waitForClearPosition = 0f;
+            bool spawned = false;
+            while (!spawned && waitForClearPosition < 2.4f && !bossBattleActive)
             {
-                position.y = Random.Range(minSpawnY, maxSpawnY);
-                if (!HasHazardOrPickupAtSpawnPoint(position))
+                if (Mover.GameplaySuspended)
                 {
-                    clearPositionFound = true;
-                    break;
+                    yield return null;
+                    continue;
+                }
+                if (Mover.SpawnBlockRemaining > 0f)
+                {
+                    yield return new WaitForSeconds(Mover.SpawnBlockRemaining);
+                    continue;
+                }
+
+                spawned = TrySpawnOneFood();
+                if (!spawned)
+                {
+                    const float retryDelay = 0.12f;
+                    yield return new WaitForSeconds(retryDelay);
+                    waitForClearPosition += retryDelay;
                 }
             }
 
-            if (clearPositionFound)
-                Instantiate(foodPrefab, position, Quaternion.identity);
+            if (!spawned) break;
+            if (i < burstCount - 1)
+                yield return new WaitForSeconds(burstItemSpacingDelay);
         }
 
-        ScheduleNextSpawn();
+        foodBurstRoutine = null;
+        if (!bossBattleActive)
+            ScheduleNextSpawn();
+    }
+
+    bool TrySpawnOneFood()
+    {
+        if (bossBattleActive || Mover.GameplaySuspended || Mover.SpawnBlockRemaining > 0f)
+            return false;
+
+        Vector3 position = transform.position;
+        for (int attempt = 0; attempt < 16; attempt++)
+        {
+            position.y = Random.Range(minSpawnY, maxSpawnY);
+            if (HasHazardOrPickupAtSpawnPoint(position))
+                continue;
+
+            GameObject foodPrefab = foodPrefabs[nextFoodIndex % foodPrefabs.Length];
+            nextFoodIndex++;
+            Instantiate(foodPrefab, position, Quaternion.identity);
+            return true;
+        }
+
+        return false;
     }
 
     bool HasHazardOrPickupAtSpawnPoint(Vector3 position)
     {
         // Keep every food/recovery pickup separated from hazards and from other pickups.
-        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(2.2f, 1.9f), 0f);
+        // Shared clearance for regular food, golden kimchi, health pickups, and hazards.
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(2.6f, 2.0f), 0f);
         foreach (Collider2D hit in nearby)
         {
             if (hit == null) continue;
