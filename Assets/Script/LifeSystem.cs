@@ -387,7 +387,7 @@ public class LifeSystem : MonoBehaviour
         panelRect.offsetMax = Vector2.zero;
 
         GameObject gameOverTitle = CreateText(panel.transform, "GAME OVER", font, 100,
-            new Vector2(0.5f, 0.64f), new Vector2(1000, 150));
+            new Vector2(0.5f, 0.78f), new Vector2(1000, 150));
         Text gameOverLabel = gameOverTitle.GetComponent<Text>();
         gameOverLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
         gameOverLabel.fontStyle = FontStyle.Bold;
@@ -400,7 +400,7 @@ public class LifeSystem : MonoBehaviour
 
         GameObject resultTimeObject = CreateText(panel.transform,
             "PLAY TIME  " + FormatPlayTime(Time.time - gameStartTime), font, 42,
-            new Vector2(0.5f, 0.52f), new Vector2(900, 66));
+            new Vector2(0.5f, 0.66f), new Vector2(900, 66));
         Text resultTimeLabel = resultTimeObject.GetComponent<Text>();
         resultTimeLabel.color = Color.white;
         Outline resultTimeOutline = resultTimeObject.AddComponent<Outline>();
@@ -410,7 +410,7 @@ public class LifeSystem : MonoBehaviour
         float bestPlayTime = PlayerPrefs.GetFloat(BestPlayTimeKey, 0f);
         GameObject bestTimeObject = CreateText(panel.transform,
             "BEST TIME  " + FormatPlayTime(bestPlayTime), font, 34,
-            new Vector2(0.5f, 0.445f), new Vector2(900f, 62f));
+            new Vector2(0.5f, 0.585f), new Vector2(900f, 62f));
         Text bestTimeLabel = bestTimeObject.GetComponent<Text>();
         bestTimeLabel.color = new Color(1f, 0.83f, 0.35f, 1f);
         Outline bestTimeOutline = bestTimeObject.AddComponent<Outline>();
@@ -420,7 +420,7 @@ public class LifeSystem : MonoBehaviour
         if (achievedNewRecord)
         {
             GameObject recordObject = CreateText(panel.transform, "NEW RECORD!", font, 26,
-                new Vector2(0.5f, 0.395f), new Vector2(500f, 44f));
+                new Vector2(0.5f, 0.535f), new Vector2(500f, 44f));
             Text recordLabel = recordObject.GetComponent<Text>();
             recordLabel.color = new Color(0.55f, 1f, 0.52f, 1f);
             Outline recordOutline = recordObject.AddComponent<Outline>();
@@ -461,8 +461,8 @@ public class LifeSystem : MonoBehaviour
         button.colors = buttonColors;
 
         RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(0.5f, 0.315f);
-        buttonRect.anchorMax = new Vector2(0.5f, 0.315f);
+        buttonRect.anchorMin = new Vector2(0.5f, 0.455f);
+        buttonRect.anchorMax = new Vector2(0.5f, 0.455f);
         buttonRect.sizeDelta = new Vector2(460, 104);
         buttonRect.anchoredPosition = Vector2.zero;
         CreateText(buttonObject.transform, "RESTART", font, 38,
@@ -506,8 +506,8 @@ public class LifeSystem : MonoBehaviour
         menuButton.colors = menuColors;
 
         RectTransform menuButtonRect = menuButtonObject.GetComponent<RectTransform>();
-        menuButtonRect.anchorMin = new Vector2(0.5f, 0.18f);
-        menuButtonRect.anchorMax = new Vector2(0.5f, 0.18f);
+        menuButtonRect.anchorMin = new Vector2(0.5f, 0.32f);
+        menuButtonRect.anchorMax = new Vector2(0.5f, 0.32f);
         menuButtonRect.sizeDelta = new Vector2(460f, 104f);
         menuButtonRect.anchoredPosition = Vector2.zero;
 
