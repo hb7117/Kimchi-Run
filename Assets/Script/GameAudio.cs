@@ -230,7 +230,7 @@ public class GameAudio : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         menuCanvas.AddComponent<GraphicRaycaster>();
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = GetKoreanFont();
 
         GameObject backdrop = new GameObject("Main Menu Backdrop");
         backdrop.transform.SetParent(menuCanvas.transform, false);
@@ -402,6 +402,14 @@ public class GameAudio : MonoBehaviour
 
     Font GetKoreanFont()
     {
+        // Reuse the exact project font assigned to the gameplay player's LifeSystem.
+        if (LifeSystem.UIFont != null)
+            return LifeSystem.UIFont;
+
+        LifeSystem lifeSystem = FindFirstObjectByType<LifeSystem>();
+        if (lifeSystem != null && lifeSystem.uiFont != null)
+            return lifeSystem.uiFont;
+
         Font koreanFont = Font.CreateDynamicFontFromOSFont(
             new string[] { "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Arial Unicode MS" }, 24);
         return koreanFont != null ? koreanFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
