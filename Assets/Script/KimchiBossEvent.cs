@@ -29,6 +29,7 @@ public class KimchiBossEvent : MonoBehaviour
     private int originalSortingOrder;
     private int bossHitsRemaining;
     private float survivalGauge;
+    private float displayedSurvivalGauge;
     private float floatTime;
     private bool ending;
     private GameObject skyObject;
@@ -77,6 +78,7 @@ public class KimchiBossEvent : MonoBehaviour
         bossHitsRemaining = Mathf.Max(8, hitsToDefeat);
         // Start halfway so holding Space visibly fills the gauge and releasing it drains it.
         survivalGauge = 50f;
+        displayedSurvivalGauge = survivalGauge;
         floatTime = 0f;
         battleGameplayStarted = false;
 
@@ -609,8 +611,11 @@ public class KimchiBossEvent : MonoBehaviour
     {
         if (gaugeFill != null)
         {
-            gaugeFill.fillAmount = survivalGauge / 100f;
-            gaugeFill.color = survivalGauge > 50f
+            // Smoothly animate the visible bar toward the real gauge value.
+            displayedSurvivalGauge = Mathf.MoveTowards(
+                displayedSurvivalGauge, survivalGauge, 90f * Time.deltaTime);
+            gaugeFill.fillAmount = displayedSurvivalGauge / 100f;
+            gaugeFill.color = displayedSurvivalGauge > 50f
                 ? new Color(1f, 0.19f, 0.16f, 1f)
                 : new Color(0.26f, 0.92f, 0.46f, 1f);
         }
