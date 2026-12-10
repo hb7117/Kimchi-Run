@@ -355,8 +355,7 @@ public class KimchiBossEvent : MonoBehaviour
         if (bossRenderer != null)
             StartCoroutine(BossHitFlash());
 
-        if (bossObject != null)
-            StartCoroutine(BossKnockback());
+        // The boss stays firmly in place when hit; only its hit-flash and projectile react.
     }
 
     IEnumerator ProjectileRoutine()
@@ -422,7 +421,7 @@ public class KimchiBossEvent : MonoBehaviour
     {
         if (ending) yield break;
         ending = true;
-        if (bannerText != null) bannerText.text = "MONSTER DEFEATED!";
+        if (bannerText != null) bannerText.text = "보스 처치 성공!";
         GameAudio.PlayObstacleSmash();
         CreateDefeatBurst();
         yield return new WaitForSeconds(1.15f);
@@ -433,7 +432,7 @@ public class KimchiBossEvent : MonoBehaviour
     {
         if (ending) yield break;
         ending = true;
-        if (bannerText != null) bannerText.text = "THE MONSTER GOT YOU!";
+        if (bannerText != null) bannerText.text = "플레이어 패배!";
         yield return new WaitForSeconds(0.65f);
         yield return StartCoroutine(ExitBattleSequence());
         if (lifeSystem != null)
@@ -573,9 +572,8 @@ public class KimchiBossEvent : MonoBehaviour
         powerLabel.rectTransform.anchoredPosition = Vector2.zero;
         AddTextOutline(powerLabel.gameObject);
 
-        bossHealthText = CreateUIText(canvas.transform, "BOSS HP  24 / 24", font, 27,
+        bossHealthText = CreateUIText(canvas.transform, "보스 체력  24 / 24", font, 27,
             new Vector2(0.5f, 0.5f), new Vector2(420f, 54f));
-        bossHealthText.rectTransform.anchoredPosition = new Vector2(0f, -220f);
         AddTextOutline(bossHealthText.gameObject);
 
         Text controls = CreateUIText(canvas.transform, "스페이스바를 눌러 !!", font, 24,
@@ -626,7 +624,24 @@ public class KimchiBossEvent : MonoBehaviour
                 : new Color(0.26f, 0.92f, 0.46f, 1f);
         }
         if (bossHealthText != null)
-            bossHealthText.text = "BOSS HP  " + bossHitsRemaining + " / " + Mathf.CeilToInt(Mathf.Max(8, hitsToDefeat) * currentBossDifficultyMultiplier);
+        {
+            bossHealthText.text = "보스 체력  " + bossHitsRemaining + " / " + Mathf.CeilToInt(Mathf.Max(8, hitsToDefeat) * currentBossDifficultyMultiplier);
+
+            // Keep the HP label directly above the boss's head in screen space.
+            if (bossObject != null)
+            {
+                Camera camera = Camera.main;
+                if (camera != null)
+                {
+                    float headY = bossRenderer != null
+                        ? bossRenderer.bounds.max.y + 0.28f
+                        : bossObject.transform.position.y + 1f;
+                    Vector3 headPosition = new Vector3(bossObject.transform.position.x, headY,
+                        bossObject.transform.position.z);
+                    bossHealthText.rectTransform.position = camera.WorldToScreenPoint(headPosition);
+                }
+            }
+        }
     }
 
     void CreateSkyBackdrop()
@@ -830,17 +845,25 @@ public class KimchiBossEvent : MonoBehaviour
     void CreateDefeatBurst()
     {
         if (bossObject == null) return;
-        for (int i = 0; i < 18; i++)
+        // A large crimson burst marks the boss defeat.
+        for (int i = 0; i < 42; i++)
         {
-            GameObject piece = new GameObject("Kimchi Monster Defeat Piece");
+            GameObject piece = new GameObject("Red Kimchi Boss Defeat Burst");
             SpriteRenderer renderer = piece.AddComponent<SpriteRenderer>();
             renderer.sprite = GetProjectileSprite();
-            renderer.color = RandomIngredientColor();
-            renderer.sortingOrder = 42;
+            int colorIndex = Random.Range(0, 4);
+            renderer.color = colorIndex == 0
+                ? new Color(1f, 0.035f, 0.045f, 1f)
+                : colorIndex == 1
+                    ? new Color(0.88f, 0.015f, 0.08f, 1f)
+                    : colorIndex == 2
+                        ? new Color(1f, 0.2f, 0.12f, 1f)
+                        : new Color(1f, 0.38f, 0.3f, 1f);
+            renderer.sortingOrder = 45;
             piece.transform.position = bossObject.transform.position;
-            piece.transform.localScale = Vector3.one * Random.Range(0.25f, 0.55f);
+            piece.transform.localScale = Vector3.one * Random.Range(0.48f, 0.9f);
             Vector2 direction = Random.insideUnitCircle.normalized;
-            StartCoroutine(DefeatPieceRoutine(piece, direction * Random.Range(2f, 5f)));
+            StartCoroutine(DefeatPieceRoutine(piece, direction * Random.Range(3.5f, 8f)));
         }
     }
 
