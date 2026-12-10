@@ -92,7 +92,9 @@ public class FoodSpawner : MonoBehaviour
     {
         if (bossBattleActive) return;
         CancelInvoke(nameof(SpawnFood));
-        Invoke(nameof(SpawnFood), Random.Range(minSpawnDelay, maxSpawnDelay));
+        float delay = Random.Range(minSpawnDelay, maxSpawnDelay);
+        if (Mover.IsSpeedUpActive) delay *= 0.7f;
+        Invoke(nameof(SpawnFood), delay);
     }
 
     void SpawnFood()
