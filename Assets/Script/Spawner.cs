@@ -45,7 +45,7 @@ public class Spawner : MonoBehaviour
             SpriteRenderer buildingRenderer = randomObject.GetComponent<SpriteRenderer>();
             Mover buildingMover = randomObject.GetComponent<Mover>();
             float buildingWidth = buildingRenderer != null ? buildingRenderer.bounds.size.x : 3.53f;
-            float buildingSpeed = buildingMover != null ? Mathf.Abs(buildingMover.moveSpeed) : 5f;
+            float buildingSpeed = (buildingMover != null ? Mathf.Abs(buildingMover.moveSpeed) : 5f) * Mover.SpeedMultiplier;
             float safeBuildingDelay = buildingWidth / Mathf.Max(buildingSpeed, 0.01f) + 0.08f;
             nextSpawnDelay = Mathf.Max(nextSpawnDelay, safeBuildingDelay);
         }
