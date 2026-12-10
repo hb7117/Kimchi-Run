@@ -432,7 +432,7 @@ public class KimchiBossEvent : MonoBehaviour
     {
         if (ending) yield break;
         ending = true;
-        if (bannerText != null) bannerText.text = "플레이어 패배!";
+        if (bannerText != null) bannerText.text = "아직 김치가 덜 익었나 봐?";
         yield return new WaitForSeconds(0.65f);
         yield return StartCoroutine(ExitBattleSequence());
         if (lifeSystem != null)
@@ -525,8 +525,8 @@ public class KimchiBossEvent : MonoBehaviour
         uiObject.AddComponent<GraphicRaycaster>();
 
         Font font = LifeSystem.UIFont != null ? LifeSystem.UIFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        bannerText = CreateUIText(canvas.transform, "KIMCHI MONSTER!", font, 46,
-            new Vector2(0.5f, 0.69f), new Vector2(900f, 72f));
+        bannerText = CreateUIText(canvas.transform, "KIMCHI MONSTER!", font, 64,
+            new Vector2(0.5f, 0.69f), new Vector2(1500f, 120f));
         bannerText.color = new Color(1f, 0.94f, 0.72f, 1f);
         AddTextOutline(bannerText.gameObject);
 
