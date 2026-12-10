@@ -11,7 +11,7 @@ public class Spawner : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        Invoke(nameof(Spawn), Random.Range(minSpawnDelay, maxSpawnDelay) / 3f);
+        Invoke(nameof(Spawn), GetNextSpawnDelay());
     }
 
     void Spawn()
@@ -28,7 +28,7 @@ public class Spawner : MonoBehaviour
             Instantiate(randomObject, spawnPosition, Quaternion.identity);
 
         // Keep the next building at least one building-width behind this one.
-        float nextSpawnDelay = Random.Range(minSpawnDelay, maxSpawnDelay) / 3f;
+        float nextSpawnDelay = GetNextSpawnDelay();
         if (randomObject.GetComponent<Destroyer>() != null)
         {
             SpriteRenderer buildingRenderer = randomObject.GetComponent<SpriteRenderer>();
@@ -40,6 +40,12 @@ public class Spawner : MonoBehaviour
         }
 
         Invoke(nameof(Spawn), nextSpawnDelay);
+    }
+
+    float GetNextSpawnDelay()
+    {
+        float delay = Random.Range(minSpawnDelay, maxSpawnDelay) / 3f;
+        return Mover.IsSpeedUpActive ? delay * 0.7f : delay;
     }
 
     bool HasObstacleAtSpawnPoint(Vector3 position, GameObject objectToSpawn)
