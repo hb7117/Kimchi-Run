@@ -5,7 +5,8 @@ public class Mover : MonoBehaviour
     public static bool GameplaySuspended { get; set; }
     public static int DifficultyLevel => Mathf.FloorToInt(Time.timeSinceLevelLoad / 30f);
     public static float SpeedMultiplier => 1f + DifficultyLevel * 0.5f;
-    public static float SpawnIntervalMultiplier => Mathf.Pow(0.7f, DifficultyLevel);
+    // Each 30-second stage increases spawn frequency by 30% (interval is divided by 1.3, 1.6, 1.9...).
+    public static float SpawnIntervalMultiplier => 1f / (1f + DifficultyLevel * 0.3f);
     private static float spawnBlockedUntil;
     public static float SpawnBlockRemaining => Mathf.Max(0f, spawnBlockedUntil - Time.timeSinceLevelLoad);
 
