@@ -16,6 +16,17 @@ public class Spawner : MonoBehaviour
 
     void Spawn()
     {
+        if (Mover.GameplaySuspended)
+        {
+            Invoke(nameof(Spawn), 0.25f);
+            return;
+        }
+        if (Mover.SpawnBlockRemaining > 0f)
+        {
+            Invoke(nameof(Spawn), Mover.SpawnBlockRemaining);
+            return;
+        }
+
         GameObject randomObject = gameObjects[Random.Range(0, gameObjects.Length)];
         Vector3 spawnPosition = transform.position;
         if (randomObject.CompareTag("Hazard"))
@@ -34,7 +45,7 @@ public class Spawner : MonoBehaviour
             SpriteRenderer buildingRenderer = randomObject.GetComponent<SpriteRenderer>();
             Mover buildingMover = randomObject.GetComponent<Mover>();
             float buildingWidth = buildingRenderer != null ? buildingRenderer.bounds.size.x : 3.53f;
-            float buildingSpeed = buildingMover != null ? Mathf.Abs(buildingMover.moveSpeed) : 5f;
+            float buildingSpeed = (buildingMover != null ? Mathf.Abs(buildingMover.moveSpeed) : 5f) * Mover.SpeedMultiplier;
             float safeBuildingDelay = buildingWidth / Mathf.Max(buildingSpeed, 0.01f) + 0.08f;
             nextSpawnDelay = Mathf.Max(nextSpawnDelay, safeBuildingDelay);
         }
@@ -45,14 +56,14 @@ public class Spawner : MonoBehaviour
     float GetNextSpawnDelay()
     {
         float delay = Random.Range(minSpawnDelay, maxSpawnDelay) / 3f;
-        return Mover.IsSpeedUpActive ? delay * 0.7f : delay;
+        return delay * Mover.SpawnIntervalMultiplier;
     }
 
     bool HasObstacleAtSpawnPoint(Vector3 position, GameObject objectToSpawn)
     {
         if (!objectToSpawn.CompareTag("Hazard")) return false;
 
-        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.15f, 1.15f), 0f);
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.8f, 1.5f), 0f);
         foreach (Collider2D hit in nearby)
         {
             if (hit != null && hit.transform.root.CompareTag("Hazard"))

@@ -39,12 +39,14 @@ public class FoodSpawner : MonoBehaviour
         if (instance == null || instance.foodPrefabs == null || instance.foodPrefabs.Length == 0 || healthSprite == null)
             return null;
 
+        if (Mover.GameplaySuspended || Mover.SpawnBlockRemaining > 0f) return null;
+
         Vector3 position = instance.transform.position;
         bool clearPositionFound = false;
         for (int attempt = 0; attempt < 12; attempt++)
         {
             position.y = Random.Range(instance.minSpawnY, instance.maxSpawnY);
-            if (!instance.HasHazardAtSpawnPoint(position))
+            if (!instance.HasHazardOrPickupAtSpawnPoint(position))
             {
                 clearPositionFound = true;
                 break;
@@ -92,14 +94,23 @@ public class FoodSpawner : MonoBehaviour
     {
         if (bossBattleActive) return;
         CancelInvoke(nameof(SpawnFood));
-        float delay = Random.Range(minSpawnDelay, maxSpawnDelay);
-        if (Mover.IsSpeedUpActive) delay *= 0.7f;
+        float delay = Random.Range(minSpawnDelay, maxSpawnDelay) * Mover.SpawnIntervalMultiplier;
+        delay = Mathf.Max(delay, Mover.SpawnBlockRemaining);
         Invoke(nameof(SpawnFood), delay);
     }
 
     void SpawnFood()
     {
-        if (bossBattleActive) return;
+        if (bossBattleActive || Mover.GameplaySuspended)
+        {
+            if (!bossBattleActive) ScheduleNextSpawn();
+            return;
+        }
+        if (Mover.SpawnBlockRemaining > 0f)
+        {
+            ScheduleNextSpawn();
+            return;
+        }
         if (foodPrefabs != null && foodPrefabs.Length > 0)
         {
             GameObject foodPrefab = foodPrefabs[nextFoodIndex % foodPrefabs.Length];
@@ -112,7 +123,7 @@ public class FoodSpawner : MonoBehaviour
             for (int attempt = 0; attempt < 12; attempt++)
             {
                 position.y = Random.Range(minSpawnY, maxSpawnY);
-                if (!HasHazardAtSpawnPoint(position))
+                if (!HasHazardOrPickupAtSpawnPoint(position))
                 {
                     clearPositionFound = true;
                     break;
@@ -126,12 +137,18 @@ public class FoodSpawner : MonoBehaviour
         ScheduleNextSpawn();
     }
 
-    bool HasHazardAtSpawnPoint(Vector3 position)
+    bool HasHazardOrPickupAtSpawnPoint(Vector3 position)
     {
-        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(1.6f, 1.8f), 0f);
+        // Keep every food/recovery pickup separated from hazards and from other pickups.
+        Collider2D[] nearby = Physics2D.OverlapBoxAll(position, new Vector2(2.2f, 1.9f), 0f);
         foreach (Collider2D hit in nearby)
         {
-            if (hit != null && hit.transform.root.CompareTag("Hazard"))
+            if (hit == null) continue;
+            Transform root = hit.transform.root;
+            if (root.CompareTag("Hazard") ||
+                root.GetComponent<FoodItem>() != null ||
+                root.GetComponent<HealthPickup>() != null ||
+                root.GetComponent<GoldBaechuPickup>() != null)
                 return true;
         }
 
@@ -151,7 +168,7 @@ public class FoodSpawner : MonoBehaviour
         bool firstSpawn = true;
         while (true)
         {
-            while (bossBattleActive)
+            while (bossBattleActive || Mover.GameplaySuspended || Mover.SpawnBlockRemaining > 0f)
                 yield return null;
 
             if (!firstSpawn)
@@ -168,7 +185,7 @@ public class FoodSpawner : MonoBehaviour
                 for (int attempt = 0; attempt < 12; attempt++)
                 {
                     position.y = Random.Range(minSpawnY, maxSpawnY);
-                    if (!HasHazardAtSpawnPoint(position))
+                    if (!HasHazardOrPickupAtSpawnPoint(position))
                     {
                         clearPositionFound = true;
                         break;
@@ -176,6 +193,9 @@ public class FoodSpawner : MonoBehaviour
                 }
 
                 if (!clearPositionFound)
+                    continue;
+
+                if (Mover.GameplaySuspended || Mover.SpawnBlockRemaining > 0f)
                     continue;
 
                 activeGoldBaechu = Instantiate(foodPrefabs[0], position, Quaternion.identity);

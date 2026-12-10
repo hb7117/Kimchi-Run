@@ -275,7 +275,8 @@ public class Player : MonoBehaviour
     {
         GameObject auraObject = new GameObject("Golden Power Aura");
         auraObject.transform.SetParent(transform, false);
-        auraObject.transform.localPosition = Vector3.zero;
+        // Keep the aura visibly attached to the player's left side.
+        auraObject.transform.localPosition = new Vector3(-0.72f, 0.05f, 0f);
         auraObject.transform.localRotation = Quaternion.identity;
 
         goldAuraParticles = auraObject.AddComponent<ParticleSystem>();
@@ -291,8 +292,8 @@ public class Player : MonoBehaviour
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.65f, 2.1f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.19f);
         main.startColor = new ParticleSystem.MinMaxGradient(
-            new Color(1f, 0.82f, 0.12f, 0.95f),
-            new Color(1f, 0.98f, 0.55f, 0.8f));
+            new Color(0.48f, 0.50f, 0.53f, 0.95f),
+            new Color(0.82f, 0.84f, 0.86f, 0.8f));
         main.maxParticles = 180;
 
         ParticleSystem.EmissionModule emission = goldAuraParticles.emission;
@@ -311,9 +312,9 @@ public class Player : MonoBehaviour
         gradient.SetKeys(
             new GradientColorKey[]
             {
-                new GradientColorKey(new Color(1f, 0.95f, 0.35f), 0f),
-                new GradientColorKey(new Color(1f, 0.62f, 0.05f), 0.65f),
-                new GradientColorKey(Color.white, 1f)
+                new GradientColorKey(new Color(0.88f, 0.90f, 0.92f), 0f),
+                new GradientColorKey(new Color(0.48f, 0.51f, 0.55f), 0.65f),
+                new GradientColorKey(new Color(0.98f, 0.99f, 1f), 1f)
             },
             new GradientAlphaKey[]
             {

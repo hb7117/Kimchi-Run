@@ -11,6 +11,7 @@ public class KimchiBossEvent : MonoBehaviour
     public int hitsToDefeat = 24;
     public float gaugeDrainPerSecond = 13.5f;
     public float gaugeGainPerHit = 2.2f;
+    public float gaugeChargePerSecond = 42f;
     public float playerRiseHeight = 1.8f;
 
     private FoodCounter foodCounter;
@@ -261,6 +262,8 @@ public class KimchiBossEvent : MonoBehaviour
                 yield return null;
             }
         }
+        // Give the player one clear second after landing before any items or hazards return.
+        Mover.BlockSpawnsFor(1f);
         FinishBattle();
         if (transitionCanvasObject != null) Destroy(transitionCanvasObject);
         transitionCanvasObject = null;
@@ -314,7 +317,13 @@ public class KimchiBossEvent : MonoBehaviour
             bossObject.transform.position = p;
         }
 
-        survivalGauge = Mathf.Max(0f, survivalGauge - gaugeDrainPerSecond * Time.deltaTime);
+        if (!transitionInProgress)
+        {
+            if (Input.GetKey(KeyCode.Space))
+                survivalGauge = Mathf.Min(100f, survivalGauge + gaugeChargePerSecond * Time.deltaTime);
+            else
+                survivalGauge = Mathf.Max(0f, survivalGauge - gaugeDrainPerSecond * Time.deltaTime);
+        }
         UpdateBossUI();
 
         if (!transitionInProgress && Input.GetKeyDown(KeyCode.Space))
