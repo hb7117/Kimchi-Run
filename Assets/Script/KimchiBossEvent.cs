@@ -46,6 +46,7 @@ public class KimchiBossEvent : MonoBehaviour
     private Image gaugeFill;
     private Text bossHealthText;
     private Text bannerText;
+    private Text bossSubtitleText;
     private Sprite projectileSprite;
     private Sprite bossSprite;
     // True only when the boss sprite was created at runtime; Resources.Load assets must not be destroyed.
@@ -212,10 +213,18 @@ public class KimchiBossEvent : MonoBehaviour
         transitionInProgress = false;
         battleGameplayStarted = true;
         if (uiObject != null) uiObject.SetActive(true);
-        if (bannerText != null) bannerText.text = "KIMCHI MONSTER!";
+        if (bannerText != null) bannerText.text = "묵은지 대마왕";
+        bool isReturnEncounter = completedBossBattles >= 2;
+        if (bossSubtitleText != null)
+        {
+            bossSubtitleText.text = isReturnEncounter ? "더 묵혀서 돌아왔다!" : "";
+            bossSubtitleText.gameObject.SetActive(isReturnEncounter);
+        }
         yield return new WaitForSeconds(0.9f);
         if (bannerText != null && IsBattleActive)
             bannerText.text = "스페이스바를 눌러 !!";
+        if (bossSubtitleText != null)
+            bossSubtitleText.gameObject.SetActive(false);
     }
 
     IEnumerator ExitBattleSequence()
@@ -421,6 +430,7 @@ public class KimchiBossEvent : MonoBehaviour
     {
         if (ending) yield break;
         ending = true;
+        if (bossSubtitleText != null) bossSubtitleText.gameObject.SetActive(false);
         if (bannerText != null) bannerText.text = "보스 처치 성공!";
         GameAudio.PlayObstacleSmash();
         CreateDefeatBurst();
@@ -432,6 +442,7 @@ public class KimchiBossEvent : MonoBehaviour
     {
         if (ending) yield break;
         ending = true;
+        if (bossSubtitleText != null) bossSubtitleText.gameObject.SetActive(false);
         if (bannerText != null) bannerText.text = "아직 김치가 덜 익었나 봐?";
         yield return new WaitForSeconds(0.65f);
         yield return StartCoroutine(ExitBattleSequence());
@@ -525,10 +536,16 @@ public class KimchiBossEvent : MonoBehaviour
         uiObject.AddComponent<GraphicRaycaster>();
 
         Font font = LifeSystem.UIFont != null ? LifeSystem.UIFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        bannerText = CreateUIText(canvas.transform, "KIMCHI MONSTER!", font, 64,
-            new Vector2(0.5f, 0.69f), new Vector2(1500f, 120f));
+        bannerText = CreateUIText(canvas.transform, "묵은지 대마왕", font, 64,
+            new Vector2(0.5f, 0.68f), new Vector2(1500f, 120f));
         bannerText.color = new Color(1f, 0.94f, 0.72f, 1f);
         AddTextOutline(bannerText.gameObject);
+
+        bossSubtitleText = CreateUIText(canvas.transform, "", font, 38,
+            new Vector2(0.5f, 0.78f), new Vector2(1500f, 72f));
+        bossSubtitleText.color = new Color(1f, 0.42f, 0.22f, 1f);
+        bossSubtitleText.gameObject.SetActive(false);
+        AddTextOutline(bossSubtitleText.gameObject);
 
 
         GameObject trackObject = new GameObject("Boss Survival Gauge Background");
@@ -572,7 +589,7 @@ public class KimchiBossEvent : MonoBehaviour
         powerLabel.rectTransform.anchoredPosition = Vector2.zero;
         AddTextOutline(powerLabel.gameObject);
 
-        bossHealthText = CreateUIText(canvas.transform, "보스 체력  24 / 24", font, 27,
+        bossHealthText = CreateUIText(canvas.transform, "묵은지 대마왕 체력  24 / 24", font, 27,
             new Vector2(0.5f, 0.5f), new Vector2(420f, 54f));
         AddTextOutline(bossHealthText.gameObject);
 
@@ -625,7 +642,7 @@ public class KimchiBossEvent : MonoBehaviour
         }
         if (bossHealthText != null)
         {
-            bossHealthText.text = "보스 체력  " + bossHitsRemaining + " / " + Mathf.CeilToInt(Mathf.Max(8, hitsToDefeat) * currentBossDifficultyMultiplier);
+            bossHealthText.text = "묵은지 대마왕 체력  " + bossHitsRemaining + " / " + Mathf.CeilToInt(Mathf.Max(8, hitsToDefeat) * currentBossDifficultyMultiplier);
 
             // Keep the HP label directly above the boss's head in screen space.
             if (bossObject != null)
@@ -703,7 +720,7 @@ public class KimchiBossEvent : MonoBehaviour
             position = camera.ViewportToWorldPoint(new Vector3(0.78f, 0.53f, Mathf.Abs(camera.transform.position.z)));
         position.z = 0f;
 
-        bossObject = new GameObject("KIMCHI MONSTER BOSS");
+        bossObject = new GameObject("묵은지 대마왕");
         bossBattlePosition = position;
         bossObject.transform.position = position;
         bossRenderer = bossObject.AddComponent<SpriteRenderer>();
