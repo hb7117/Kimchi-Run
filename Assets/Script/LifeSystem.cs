@@ -41,6 +41,9 @@ public class LifeSystem : MonoBehaviour
 
     void Awake()
     {
+        if (SceneManager.GetActiveScene().name == "Main")
+            Mover.ResetRunState();
+
         UIFont = uiFont;
         currentLives = maxLives;
         gameStartTime = Time.time;
