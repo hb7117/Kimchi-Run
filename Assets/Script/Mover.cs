@@ -14,6 +14,13 @@ public class Mover : MonoBehaviour
     {
         spawnBlockedUntil = Mathf.Max(spawnBlockedUntil, Time.timeSinceLevelLoad + Mathf.Max(0f, seconds));
     }
+
+    // Scene reload starts a fresh run, so clear static spawn/pause state left by the previous run.
+    public static void ResetRunState()
+    {
+        GameplaySuspended = false;
+        spawnBlockedUntil = 0f;
+    }
     [Header("Settings")]
     public float moveSpeed;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
