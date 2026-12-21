@@ -46,6 +46,23 @@ public class FoodCounter : MonoBehaviour
             comboCount = 0;
             if (comboText != null) comboText.gameObject.SetActive(false);
         }
+
+        // Keep the combo label just above the player's head as the player moves and jumps.
+        if (comboText != null && comboText.gameObject.activeSelf)
+        {
+            Camera followCamera = Camera.main;
+            if (followCamera != null)
+            {
+                SpriteRenderer playerSprite = GetComponent<SpriteRenderer>();
+                float headY = playerSprite != null
+                    ? playerSprite.bounds.max.y + 0.55f
+                    : transform.position.y + 1.6f;
+                Vector3 screenPosition = followCamera.WorldToScreenPoint(
+                    new Vector3(transform.position.x, headY, transform.position.z));
+                if (screenPosition.z > 0f)
+                    comboText.rectTransform.position = screenPosition;
+            }
+        }
     }
 
     void RegisterCombo()
@@ -94,8 +111,11 @@ public class FoodCounter : MonoBehaviour
 
         UpdateUI();
 
-        // Ten carried ingredients trigger the airborne Kimchi Monster encounter.
-        if (!bossEventTriggered && baechuCount + garlicCount + gochuCount >= 10)
+        // Every batch of 10 carried ingredients starts another boss encounter.
+        // FinishBattle resets the carried counts and this flag, so the cycle repeats indefinitely.
+        const int ingredientsPerBossBattle = 10;
+        if (!bossEventTriggered && !KimchiBossEvent.IsBattleActive &&
+            baechuCount + garlicCount + gochuCount >= ingredientsPerBossBattle)
         {
             KimchiBossEvent bossEvent = GetComponent<KimchiBossEvent>();
             if (bossEvent != null)
@@ -206,8 +226,10 @@ public class FoodCounter : MonoBehaviour
         comboText.color = new Color(1f, 0.88f, 0.22f, 1f);
         comboText.text = "";
         RectTransform comboRect = comboText.rectTransform;
-        comboRect.anchorMin = new Vector2(0.5f, 0.78f);
-        comboRect.anchorMax = new Vector2(0.5f, 0.78f);
+        // The combo follows the player in world space instead of staying near the top of the screen.
+        comboRect.anchorMin = new Vector2(0.5f, 0.5f);
+        comboRect.anchorMax = new Vector2(0.5f, 0.5f);
+        comboRect.pivot = new Vector2(0.5f, 0.5f);
         comboRect.sizeDelta = new Vector2(500f, 90f);
         comboRect.anchoredPosition = Vector2.zero;
         Outline comboOutline = comboObject.AddComponent<Outline>();
