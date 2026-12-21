@@ -8,10 +8,10 @@ public class KimchiBossEvent : MonoBehaviour
     public static bool IsBattleActive { get; private set; }
 
     [Header("Boss Battle")]
-    public int hitsToDefeat = 24;
-    public float gaugeDrainPerSecond = 13.5f;
-    public float gaugeGainPerHit = 2.2f;
-    public float gaugeChargePerSecond = 42f;
+    public int hitsToDefeat = 18;
+    public float gaugeDrainPerSecond = 8f;
+    public float gaugeGainPerHit = 3.5f;
+    public float gaugeChargePerSecond = 55f;
     public float playerRiseHeight = 1.8f;
 
     private FoodCounter foodCounter;
@@ -78,8 +78,8 @@ public class KimchiBossEvent : MonoBehaviour
 
         IsBattleActive = true;
         ending = false;
-        // Every new boss encounter doubles the difficulty of the previous one.
-        currentBossDifficultyMultiplier = Mathf.Pow(2f, completedBossBattles);
+        // Difficulty rises gently with each return encounter instead of doubling.
+        currentBossDifficultyMultiplier = 1f + completedBossBattles * 0.15f;
         completedBossBattles++;
         bossHitsRemaining = Mathf.CeilToInt(Mathf.Max(8, hitsToDefeat) * currentBossDifficultyMultiplier);
         // Start halfway so holding Space visibly fills the gauge and releasing it drains it.
