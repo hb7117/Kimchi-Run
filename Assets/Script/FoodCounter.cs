@@ -26,7 +26,7 @@ public class FoodCounter : MonoBehaviour
     private Text comboText;
     private int comboCount;
     private float comboResetTime;
-    private const float ComboWindow = 2.5f;
+    private const float ComboWindow = 0.35f;
 
     void Awake()
     {
